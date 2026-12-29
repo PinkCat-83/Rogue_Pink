@@ -1,0 +1,106 @@
+{
+  "id": "broken_stairs",
+  "sprite": "Broken_Stairs",
+  "min_floor": 1,
+  "text": {
+    "es": "La escalera se desmorona a cada paso y no se ve el final.",
+    "en": "The stairs crumble with every step, and the bottom is nowhere in sight."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "El escalón cede contigo encima. Llegas abajo antes de lo previsto.",
+          "en": "The step gives way with you on it. You reach the bottom sooner than expected."
+        },
+        "health": -20
+      }
+    },
+    {
+      "id": "rush",
+      "label": {
+        "es": "Bajar corriendo",
+        "en": "Run down"
+      },
+      "roll": { "stat": "agility", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Cada escalón cae justo después de que lo pises.",
+          "en": "Each step falls right after you leave it."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Uno cae justo antes.",
+          "en": "One falls right before."
+        },
+        "health": -20
+      }
+    },
+    {
+      "id": "cling",
+      "label": {
+        "es": "Bajar pegado a la pared",
+        "en": "Climb down along the wall"
+      },
+      "roll": { "stat": "strength", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Tardas, pero llegas entero.",
+          "en": "It takes a while, but you arrive in one piece."
+        },
+        "food": -3
+      },
+      "failure": {
+        "text": {
+          "es": "La pared también se desmorona.",
+          "en": "The wall crumbles too."
+        },
+        "food": -3,
+        "health": -15
+      }
+    },
+    {
+      "id": "use_rope",
+      "label": {
+        "es": "Descolgarte con cuidado ({item})",
+        "en": "Lower yourself down ({item})"
+      },
+      "requires": { "tag": "rope" },
+      "result": {
+        "text": {
+          "es": "Bajas despacio, a oscuras y a salvo.",
+          "en": "You go down slowly, in the dark and safe."
+        },
+        "lose_item_chance": 0.3
+      }
+    },
+    {
+      "id": "sing",
+      "label": {
+        "es": "Cantar para darte valor",
+        "en": "Sing to give yourself courage"
+      },
+      "roll": { "stat": "charisma", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "El eco te acompaña hasta abajo. Casi parece un coro.",
+          "en": "The echo keeps you company all the way down. It almost sounds like a choir."
+        },
+        "sanity": 1
+      },
+      "failure": {
+        "text": {
+          "es": "Algo canta contigo. No es el eco.",
+          "en": "Something sings along. It is not the echo."
+        },
+        "sanity": -1
+      }
+    }
+  ]
+}

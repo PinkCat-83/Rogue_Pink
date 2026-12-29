@@ -1,0 +1,93 @@
+{
+  "id": "whispering_mirror",
+  "sprite": "mirror",
+  "min_floor": 1,
+  "text": {
+    "es": "Un espejo sin polvo cuelga de la pared. Tu reflejo tarda un poco en imitarte.",
+    "en": "A dustless mirror hangs on the wall. Your reflection is a little slow to copy you."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Te das la vuelta. Tu reflejo, no.",
+          "en": "You turn away. Your reflection does not."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "stare",
+      "label": {
+        "es": "Sostenerle la mirada",
+        "en": "Hold its gaze"
+      },
+      "roll": { "stat": "intelligence", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Entiendes el truco y el espejo vuelve a ser un espejo.",
+          "en": "You see through the trick and the mirror is just a mirror again."
+        },
+        "sanity": 2
+      },
+      "failure": {
+        "text": {
+          "es": "Durante un instante no sabes a qué lado del cristal estás.",
+          "en": "For a moment, you do not know which side of the glass you are on."
+        },
+        "sanity": -2
+      }
+    },
+    {
+      "id": "flirt",
+      "label": {
+        "es": "Coquetear con tu reflejo",
+        "en": "Flirt with your reflection"
+      },
+      "roll": { "stat": "charisma", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Te guiña un ojo. Te vas con la cabeza bien alta.",
+          "en": "It winks at you. You leave with your head held high."
+        },
+        "sanity": 1,
+        "health": 20
+      },
+      "failure": {
+        "text": {
+          "es": "Se ríe de ti con tu propia risa.",
+          "en": "It laughs at you with your own laugh."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "smash",
+      "label": {
+        "es": "Romperlo",
+        "en": "Smash it"
+      },
+      "roll": { "stat": "strength", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "Detrás del cristal había un hueco, y en el hueco, algo que brilla.",
+          "en": "There was a hollow behind the glass, and in the hollow, something that shines."
+        },
+        "gain_item": [{ "tag": "jewel" }]
+      },
+      "failure": {
+        "text": {
+          "es": "Te cortas con los pedazos. En todos ellos sigues intacto.",
+          "en": "You cut yourself on the shards. In every one of them, you are unharmed."
+        },
+        "health": -15,
+        "sanity": -1
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "hatchet",
+  "sprite": "hatchet",
+  "name": {
+    "es": "hacha pequeña",
+    "en": "hatchet"
+  },
+  "description": {
+    "es": "Corta leña, y lo que haga falta.",
+    "en": "It chops firewood, and whatever else needs chopping."
+  },
+  "tier": 2,
+  "tags": ["sharp"],
+  "bonus": 4,
+  "max_uses": 6
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "adapted_eyes",
+    "name": {
+      "es": "Ojos adaptados",
+      "en": "Adapted eyes"
+    },
+    "description": {
+      "es": "Tu visión nunca es del todo mala.",
+      "en": "Your sight is never truly bad."
+    },
+    "effects": { "min_light_radius": 1 }
+  },
+  {
+    "id": "natural_beauty",
+    "name": {
+      "es": "Belleza natural",
+      "en": "Natural beauty"
+    },
+    "description": {
+      "es": "Eres increíblemente guapo.",
+      "en": "You are incredibly good-looking."
+    },
+    "effects": { "roll_bonus": { "charisma": 2 } }
+  },
+  {
+    "id": "athletic",
+    "name": {
+      "es": "Atlético",
+      "en": "Athletic"
+    },
+    "description": {
+      "es": "Eres extremadamente flexible y ágil.",
+      "en": "You are extremely flexible and agile."
+    },
+    "effects": { "roll_bonus": { "agility": 2 } }
+  },
+  {
+    "id": "muscular",
+    "name": {
+      "es": "Musculoso",
+      "en": "Muscular"
+    },
+    "description": {
+      "es": "Eres mucho más fuerte que la mayoría.",
+      "en": "You are much stronger than most."
+    },
+    "effects": { "roll_bonus": { "strength": 2 } }
+  },
+  {
+    "id": "smart",
+    "name": {
+      "es": "Inteligente",
+      "en": "Intelligent"
+    },
+    "description": {
+      "es": "Eres mucho más listo que la mayoría.",
+      "en": "You are much smarter than most."
+    },
+    "effects": { "roll_bonus": { "intelligence": 2 } }
+  },
+  {
+    "id": "gambler",
+    "name": {
+      "es": "Tahúr",
+      "en": "Gambler"
+    },
+    "description": {
+      "es": "Afortunado en el amor, y en cualquier otra cosa en realidad.",
+      "en": "Lucky in love—and in everything else, really."
+    },
+    "effects": { "roll_bonus": { "luck": 2 } }
+  },
+  {
+    "id": "tidy",
+    "name": {
+      "es": "Ordenado",
+      "en": "Tidy"
+    },
+    "description": {
+      "es": "Puedes llevar un objeto más.",
+      "en": "You can carry one more item."
+    },
+    "effects": { "inventory_slots": 1 }
+  },
+  {
+    "id": "religious",
+    "name": {
+      "es": "Creyente",
+      "en": "Believer"
+    },
+    "description": {
+      "es": "Tu fe te sostiene cuando todo lo demás falla.",
+      "en": "Your faith holds you up when all else fails."
+    },
+    "effects": { "max_bonus": { "sanity": 1 } }
+  },
+  {
+    "id": "stoic",
+    "name": {
+      "es": "Estoico",
+      "en": "Stoic"
+    },
+    "description": {
+      "es": "Aguantas el dolor sin una sola queja.",
+      "en": "You bear pain without a single complaint."
+    },
+    "effects": { "max_bonus": { "health": 25 } }
+  },
+  {
+    "id": "frugal",
+    "name": {
+      "es": "Frugal",
+      "en": "Frugal"
+    },
+    "description": {
+      "es": "Con muy poco te basta.",
+      "en": "You get by on very little."
+    },
+    "effects": { "event_food_saving": 10 }
+  }
+]

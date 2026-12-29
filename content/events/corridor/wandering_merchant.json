@@ -1,0 +1,102 @@
+{
+  "id": "wandering_merchant",
+  "sprite": "merchant",
+  "min_floor": 1,
+  "text": {
+    "es": "Un mercader encapuchado extiende su manta en mitad del pasadizo y te sonríe con demasiados dientes.",
+    "en": "A hooded merchant spreads a blanket across the passage and smiles at you with too many teeth."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Os quedáis mirando en silencio. Cuando parpadeas, ya no está.",
+          "en": "You stare at each other in silence. When you blink, the merchant is gone."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "buy_food",
+      "label": {
+        "es": "Comprar comida ({gold} de oro)",
+        "en": "Buy food ({gold} gold)"
+      },
+      "requires": { "gold": 5 },
+      "result": {
+        "text": {
+          "es": "Pan duro y queso curado. Todo un banquete.",
+          "en": "Hard bread and aged cheese. Quite a feast."
+        },
+        "gold": -5,
+        "food": 40
+      }
+    },
+    {
+      "id": "buy_remedy",
+      "label": {
+        "es": "Comprar un remedio ({gold} de oro)",
+        "en": "Buy a remedy ({gold} gold)"
+      },
+      "requires": { "gold": 10 },
+      "result": {
+        "text": {
+          "es": "Es viscoso y amargo, pero funciona.",
+          "en": "It is slimy and bitter, but it works."
+        },
+        "gold": -10,
+        "health": 50
+      }
+    },
+    {
+      "id": "charm",
+      "label": {
+        "es": "Ganarte su simpatía",
+        "en": "Win them over"
+      },
+      "roll": { "stat": "charisma", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Se ríe con ganas y te regala algo de su manta.",
+          "en": "The merchant laughs heartily and gives you something from the blanket."
+        },
+        "gain_item": [{ "tag": "food" }, { "tag": "rope" }, { "tag": "holy" }, { "tag": "jewel" }, { "tag": "potion" }]
+      },
+      "failure": {
+        "text": {
+          "es": "Deja de sonreír. Lo que ves entonces te perseguirá en sueños.",
+          "en": "The merchant stops smiling. What you see then will haunt your dreams."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "steal",
+      "label": {
+        "es": "Robarle",
+        "en": "Steal"
+      },
+      "roll": { "stat": "agility", "difficulty": 10 },
+      "success": {
+        "text": {
+          "es": "Cuando se da la vuelta, tus manos ya están llenas.",
+          "en": "By the time the merchant turns around, your hands are full."
+        },
+        "gold": 10,
+        "gain_item": [{ "tag": "food" }, { "tag": "fire" }, { "tag": "jewel" }, { "tag": "holy" }, { "tag": "potion" }]
+      },
+      "failure": {
+        "text": {
+          "es": "Te agarra la muñeca con una fuerza que no parece humana.",
+          "en": "The merchant grabs your wrist with a strength that hardly seems human."
+        },
+        "health": -30
+      }
+    }
+  ]
+}

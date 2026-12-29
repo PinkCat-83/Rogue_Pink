@@ -1,0 +1,15 @@
+{
+  "id": "health_potion",
+  "sprite": "health_potion",
+  "name": {
+    "es": "poción de vida",
+    "en": "health potion"
+  },
+  "description": {
+    "es": "Roja, espesa y tibia. Mejor beberla sin olerla.",
+    "en": "Red, thick and lukewarm. Better to drink it without smelling it."
+  },
+  "tier": 1,
+  "tags": ["potion"],
+  "usable": { "health": [30, 40] }
+}

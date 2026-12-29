@@ -1,0 +1,17 @@
+{
+  "id": "torch",
+  "sprite": "torch",
+  "name": {
+    "es": "antorcha",
+    "en": "torch"
+  },
+  "description": {
+    "es": "Un palo, un trapo y algo de brea.",
+    "en": "A stick, a rag and some pitch."
+  },
+  "tier": 1,
+  "tags": ["fire"],
+  "bonus": 3,
+  "max_uses": 5,
+  "effects": { "light_radius": 1 }
+}

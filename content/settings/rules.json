@@ -1,0 +1,27 @@
+{
+  "die_sides": 10,
+  "always_fails_on": 1,
+  "always_succeeds_on": 10,
+  "journal_food_every": 10,
+  "last_floor": 10,
+  "floors_per_extra_difficulty": 2,
+  "max_extra_difficulty": 5,
+  "tiers": [
+    { "tier": 1, "weight": 100, "name": { "es": "Común", "en": "Common" } },
+    { "tier": 2, "weight": 40, "name": { "es": "Poco común", "en": "Uncommon" } },
+    { "tier": 3, "weight": 10, "name": { "es": "Raro", "en": "Rare" } },
+    { "tier": 4, "weight": 2, "name": { "es": "Legendario", "en": "Legendary" } }
+  ],
+  "item_variations": [
+    { "bonus": -1, "weight": 15 },
+    { "bonus": 0, "weight": 70 },
+    { "bonus": 1, "weight": 15 }
+  ],
+  "risk_levels": [
+    { "id": "confident", "min_chance": 0.9 },
+    { "id": "favorable", "min_chance": 0.7 },
+    { "id": "risky", "min_chance": 0.4 },
+    { "id": "desperate", "min_chance": 0.2 },
+    { "id": "nearly_impossible", "min_chance": 0 }
+  ]
+}

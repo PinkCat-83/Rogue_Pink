@@ -1,0 +1,16 @@
+{
+  "id": "rope",
+  "sprite": "rope",
+  "name": {
+    "es": "cuerda",
+    "en": "rope"
+  },
+  "description": {
+    "es": "Unos metros de cáñamo, algo deshilachado.",
+    "en": "A few meters of hemp, a little frayed."
+  },
+  "tier": 1,
+  "tags": ["rope"],
+  "bonus": 3,
+  "max_uses": 5
+}

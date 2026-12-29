@@ -1,0 +1,116 @@
+{
+  "id": "skeleton_gambler",
+  "sprite": "skeleton_bet",
+  "min_floor": 1,
+  "text": {
+    "es": "Un esqueleto sentado a una mesa agita un cubilete y te señala la silla vacía.",
+    "en": "A skeleton sitting at a table rattles a dice cup and points at the empty chair."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "El repiqueteo de los dados te acompaña mucho después de perderlo de vista.",
+          "en": "The rattle of the dice follows you long after it is out of sight."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "bet_blood",
+      "label": {
+        "es": "Apostar tu sangre",
+        "en": "Bet your blood"
+      },
+      "roll": { "stat": "luck", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Paga sin rechistar. No tiene cara para quejarse.",
+          "en": "It pays without a word. It has no lips to complain with."
+        },
+        "gold": 15
+      },
+      "failure": {
+        "text": {
+          "es": "La casa siempre cobra.",
+          "en": "The house always collects."
+        },
+        "health": -25
+      }
+    },
+    {
+      "id": "bet_gold",
+      "label": {
+        "es": "Apostar {gold} de oro",
+        "en": "Bet {gold} gold"
+      },
+      "requires": { "gold": 5 },
+      "roll": { "stat": "luck", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "Doblas la apuesta y algo más.",
+          "en": "You double your bet and then some."
+        },
+        "gold": 10
+      },
+      "failure": {
+        "text": {
+          "es": "Tus monedas caen entre sus costillas.",
+          "en": "Your coins fall between its ribs."
+        },
+        "gold": -5
+      }
+    },
+    {
+      "id": "cheat",
+      "label": {
+        "es": "Hacer trampas",
+        "en": "Cheat"
+      },
+      "roll": { "stat": "agility", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Cambias los dados sin que lo note. Hasta se quita algo para pagarte.",
+          "en": "You swap the dice unnoticed. It even takes something off to pay you."
+        },
+        "gold": 10,
+        "gain_item": [{ "tag": "jewel" }, { "tag": "sharp" }]
+      },
+      "failure": {
+        "text": {
+          "es": "No tiene ojos, pero lo ha visto.",
+          "en": "It has no eyes, but it saw that."
+        },
+        "health": -30
+      }
+    },
+    {
+      "id": "chat",
+      "label": {
+        "es": "Darle conversación",
+        "en": "Make conversation"
+      },
+      "roll": { "stat": "charisma", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Llevaba siglos sin hablar con nadie. Te da su merienda, que ya no necesita.",
+          "en": "It had not talked to anyone in centuries. It gives you its lunch, since it no longer needs it."
+        },
+        "sanity": 1,
+        "food": 20
+      },
+      "failure": {
+        "text": {
+          "es": "Te cuenta cómo murió. Con todo detalle.",
+          "en": "It tells you how it died. In great detail."
+        },
+        "sanity": -1
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "locked_chest",
+  "sprite": "chest",
+  "min_floor": 1,
+  "text": {
+    "es": "Un cofre cerrado con llave te espera en un rincón.",
+    "en": "A locked chest awaits you in a corner."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Lo dejas donde está. Te preguntarás qué había dentro.",
+          "en": "You leave it where it is. You will always wonder what was inside."
+        }
+      }
+    },
+    {
+      "id": "force_lid",
+      "label": {
+        "es": "Forzar la tapa",
+        "en": "Force the lid"
+      },
+      "roll": { "stat": "strength", "difficulty": 10 },
+      "success": {
+        "text": {
+          "es": "La madera cede con un crujido.",
+          "en": "The wood gives way with a crack."
+        },
+        "loot": "loot_1"
+      },
+      "failure": {
+        "text": {
+          "es": "La tapa no se mueve. Tu hombro, demasiado.",
+          "en": "The lid does not budge. Your shoulder does."
+        },
+        "health": -10
+      }
+    },
+    {
+      "id": "pick_lock",
+      "label": {
+        "es": "Hurgar en la cerradura",
+        "en": "Fiddle with the lock"
+      },
+      "roll": { "stat": "agility", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Un clic, y el cofre es tuyo.",
+          "en": "One click, and the chest is yours."
+        },
+        "gold": 5,
+        "loot": "loot_1"
+      },
+      "failure": {
+        "text": {
+          "es": "Una aguja salta de la cerradura y se te clava en el dedo.",
+          "en": "A needle springs from the lock and pierces your finger."
+        },
+        "health": -15
+      }
+    },
+    {
+      "id": "use_tool",
+      "label": {
+        "es": "Usar una herramienta ({item})",
+        "en": "Use a tool ({item})"
+      },
+      "requires": { "tag": "tool" },
+      "roll": { "stat": "strength", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "La cerradura salta por los aires.",
+          "en": "The lock flies off."
+        },
+        "gold": 10,
+        "loot": "loot_1",
+        "lose_item_chance": 0.1
+      },
+      "failure": {
+        "text": {
+          "es": "Resbala una y otra vez. Acabas por rendirte.",
+          "en": "It slips again and again. In the end, you give up."
+        },
+        "lose_item_chance": 0.4
+      }
+    }
+  ]
+}

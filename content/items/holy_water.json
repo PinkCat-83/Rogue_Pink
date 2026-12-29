@@ -1,0 +1,15 @@
+{
+  "id": "holy_water",
+  "sprite": "holy_water",
+  "name": {
+    "es": "agua bendita",
+    "en": "holy water"
+  },
+  "description": {
+    "es": "Un frasco bendecido por alguien que ya no está.",
+    "en": "A flask blessed by someone long gone."
+  },
+  "tier": 1,
+  "tags": ["holy"],
+  "bonus": 3
+}

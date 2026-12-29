@@ -1,0 +1,16 @@
+{
+  "id": "bone_bracelet",
+  "sprite": "bone_bracelet",
+  "name": {
+    "es": "pulsera de hueso",
+    "en": "bone bracelet"
+  },
+  "description": {
+    "es": "Mejor no preguntar de quién eran los huesos.",
+    "en": "Better not to ask whose bones they were."
+  },
+  "tier": 1,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "roll_bonus": { "strength": 1 } }
+}

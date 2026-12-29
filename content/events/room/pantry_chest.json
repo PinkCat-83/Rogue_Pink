@@ -1,0 +1,24 @@
+{
+  "id": "pantry_chest",
+  "sprite": "chest",
+  "min_floor": 1,
+  "max_floor": 1,
+  "text": { "es": "Un cofre enorme ocupa media pared. Huele a especias y a ahumado.", "en": "A huge chest takes up half the wall. It smells of spices and smoke." },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": { "es": "No hacer nada", "en": "Do nothing" },
+      "result": {
+        "text": { "es": "El olor te acompaña un buen rato mientras te alejas.", "en": "The smell stays with you for a good while as you walk away." }
+      }
+    },
+    {
+      "id": "open",
+      "label": { "es": "Levantar la tapa", "en": "Lift the lid" },
+      "result": {
+        "text": { "es": "Embutidos, manzanas secas y un tarro de miel sin abrir. Hacía mucho que no comías tan bien.", "en": "Cured sausages, dried apples and an unopened jar of honey. You had not eaten this well in a long time." },
+        "food": [50, 70]
+      }
+    }
+  ]
+}

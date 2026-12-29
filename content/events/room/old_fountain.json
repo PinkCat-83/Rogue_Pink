@@ -1,0 +1,87 @@
+{
+  "id": "old_fountain",
+  "sprite": "fountain",
+  "min_floor": 1,
+  "text": {
+    "es": "De una fuente agrietada brota un agua que brilla en la oscuridad.",
+    "en": "Water that glows in the dark springs from a cracked fountain."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Te alejas con la garganta seca.",
+          "en": "You walk away with a dry throat."
+        },
+        "food": -3
+      }
+    },
+    {
+      "id": "drink",
+      "label": {
+        "es": "Beber",
+        "en": "Drink"
+      },
+      "roll": { "stat": "luck", "difficulty": 6 },
+      "success": {
+        "text": {
+          "es": "El calor te recorre el cuerpo y las heridas se cierran.",
+          "en": "Warmth runs through your body and your wounds close."
+        },
+        "health": 45
+      },
+      "failure": {
+        "text": {
+          "es": "Sabe a metal. Lo vomitas todo, y algo más.",
+          "en": "It tastes of metal. You throw it all up, and then some."
+        },
+        "health": -20
+      }
+    },
+    {
+      "id": "wash",
+      "label": {
+        "es": "Lavarte las heridas",
+        "en": "Wash your wounds"
+      },
+      "result": {
+        "text": {
+          "es": "Escuece, pero ayuda.",
+          "en": "It stings, but it helps."
+        },
+        "health": 15
+      }
+    },
+    {
+      "id": "bless",
+      "label": {
+        "es": "Bendecir la fuente ({item})",
+        "en": "Bless the fountain ({item})"
+      },
+      "requires": { "tag": "holy" },
+      "roll": { "stat": "intelligence", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "El agua se vuelve cristalina. Bebes hasta sentirte como nuevo.",
+          "en": "The water turns crystal clear. You drink until you feel brand new."
+        },
+        "health": 70,
+        "sanity": 1,
+        "lose_item_chance": 0.5
+      },
+      "failure": {
+        "text": {
+          "es": "La fuente burbujea y se apaga. Apenas alcanzas a beber un trago.",
+          "en": "The fountain bubbles and dies out. You barely get one sip."
+        },
+        "health": 10,
+        "lose_item_chance": 0.5
+      }
+    }
+  ]
+}

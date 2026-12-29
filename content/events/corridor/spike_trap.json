@@ -1,0 +1,84 @@
+{
+  "id": "spike_trap",
+  "sprite": "spikes",
+  "icon": "spikes",
+  "min_floor": 1,
+  "persistent_event": true,
+  "text": {
+    "es": "Unas púas oxidadas asoman entre las losas del pasillo. Algo hace clic bajo tu pie.",
+    "en": "Rusty spikes poke out between the slabs of the corridor. Something clicks under your foot."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Las púas suben. Tú no te apartas.",
+          "en": "The spikes come up. You do not move aside."
+        },
+        "health": -15
+      }
+    },
+    {
+      "id": "leap",
+      "label": {
+        "es": "Saltar por encima",
+        "en": "Leap over them"
+      },
+      "roll": { "stat": "agility", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "Las púas se cierran en el aire, justo detrás de ti.",
+          "en": "The spikes snap at the air, right behind you."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Casi. Una de ellas te alcanza la pierna.",
+          "en": "Almost. One of them catches your leg."
+        },
+        "health": -15
+      }
+    },
+    {
+      "id": "study",
+      "label": {
+        "es": "Buscar las losas seguras",
+        "en": "Look for the safe slabs"
+      },
+      "roll": { "stat": "intelligence", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Cuentas, pisas, respiras. Pasas sin un rasguño.",
+          "en": "You count, you step, you breathe. You get through without a scratch."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Esa no era.",
+          "en": "Not that one."
+        },
+        "health": -15
+      }
+    },
+    {
+      "id": "wedge",
+      "label": {
+        "es": "Atascar el mecanismo ({item})",
+        "en": "Jam the mechanism ({item})"
+      },
+      "requires": { "tag": "tool" },
+      "result": {
+        "text": {
+          "es": "El mecanismo gime y te deja pasar. No aguantará mucho.",
+          "en": "The mechanism groans and lets you through. It will not hold for long."
+        },
+        "lose_item_chance": 0.1
+      }
+    }
+  ]
+}

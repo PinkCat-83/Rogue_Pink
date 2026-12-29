@@ -1,0 +1,16 @@
+{
+  "id": "rusty_knife",
+  "sprite": "knife",
+  "name": {
+    "es": "cuchillo oxidado",
+    "en": "rusty knife"
+  },
+  "description": {
+    "es": "Más óxido que filo, pero todavía corta.",
+    "en": "More rust than edge, but it still cuts."
+  },
+  "tier": 1,
+  "tags": ["sharp"],
+  "bonus": 3,
+  "max_uses": 10
+}

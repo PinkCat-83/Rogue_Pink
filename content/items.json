@@ -1,0 +1,180 @@
+[
+  {
+    "id": "rusty_knife",
+    "name": {
+      "es": "cuchillo oxidado",
+      "en": "rusty knife"
+    },
+    "description": {
+      "es": "Más óxido que filo, pero todavía corta.",
+      "en": "More rust than edge, but it still cuts."
+    },
+    "tier": 1,
+    "tags": ["sharp"],
+    "bonus": 3,
+    "max_uses": 10
+  },
+  {
+    "id": "hatchet",
+    "name": {
+      "es": "hacha pequeña",
+      "en": "hatchet"
+    },
+    "description": {
+      "es": "Corta leña, y lo que haga falta.",
+      "en": "It chops firewood, and whatever else needs chopping."
+    },
+    "tier": 2,
+    "tags": ["sharp"],
+    "bonus": 4,
+    "max_uses": 6
+  },
+  {
+    "id": "holy_water",
+    "name": {
+      "es": "agua bendita",
+      "en": "holy water"
+    },
+    "description": {
+      "es": "Un frasco bendecido por alguien que ya no está.",
+      "en": "A flask blessed by someone long gone."
+    },
+    "tier": 1,
+    "tags": ["holy"],
+    "bonus": 3
+  },
+  {
+    "id": "wooden_cross",
+    "name": {
+      "es": "cruz de madera",
+      "en": "wooden cross"
+    },
+    "description": {
+      "es": "Dos ramas atadas con mucha fe.",
+      "en": "Two branches tied together with a lot of faith."
+    },
+    "tier": 2,
+    "tags": ["holy"],
+    "bonus": 2,
+    "max_uses": 4
+  },
+  {
+    "id": "crowbar",
+    "name": {
+      "es": "palanca",
+      "en": "crowbar"
+    },
+    "description": {
+      "es": "Abre casi todo lo que no quiere abrirse.",
+      "en": "Opens most things that would rather stay shut."
+    },
+    "tier": 2,
+    "tags": ["tool"],
+    "bonus": 4,
+    "max_uses": 6
+  },
+  {
+    "id": "rope",
+    "name": {
+      "es": "cuerda",
+      "en": "rope"
+    },
+    "description": {
+      "es": "Unos metros de cáñamo, algo deshilachado.",
+      "en": "A few meters of hemp, a little frayed."
+    },
+    "tier": 1,
+    "tags": ["rope"],
+    "bonus": 3,
+    "max_uses": 5
+  },
+  {
+    "id": "dried_meat",
+    "name": {
+      "es": "carne seca",
+      "en": "dried meat"
+    },
+    "description": {
+      "es": "Dura como el cuero. Huele mejor de lo que sabe.",
+      "en": "Tough as leather. It smells better than it tastes."
+    },
+    "tier": 1,
+    "tags": ["food"]
+  },
+  {
+    "id": "torch",
+    "name": {
+      "es": "antorcha",
+      "en": "torch"
+    },
+    "description": {
+      "es": "Un palo, un trapo y algo de brea.",
+      "en": "A stick, a rag and some pitch."
+    },
+    "tier": 1,
+    "tags": ["fire"],
+    "bonus": 3,
+    "max_uses": 5,
+    "effects": { "light_radius": 1 }
+  },
+  {
+    "id": "copper_ring",
+    "name": {
+      "es": "anillo de cobre",
+      "en": "copper ring"
+    },
+    "description": {
+      "es": "Te deja una marca verde en el dedo.",
+      "en": "It leaves a green mark on your finger."
+    },
+    "tier": 1,
+    "tags": ["jewel"],
+    "slot": "ring",
+    "effects": { "roll_bonus": { "luck": 1 } }
+  },
+  {
+    "id": "bone_bracelet",
+    "name": {
+      "es": "pulsera de hueso",
+      "en": "bone bracelet"
+    },
+    "description": {
+      "es": "Mejor no preguntar de quién eran los huesos.",
+      "en": "Better not to ask whose bones they were."
+    },
+    "tier": 1,
+    "tags": ["jewel"],
+    "slot": "bracelet",
+    "effects": { "roll_bonus": { "strength": 1 } }
+  },
+  {
+    "id": "tarnished_diadem",
+    "name": {
+      "es": "diadema deslustrada",
+      "en": "tarnished diadem"
+    },
+    "description": {
+      "es": "Perdió el brillo, no el porte.",
+      "en": "It lost its shine, not its poise."
+    },
+    "tier": 2,
+    "tags": ["jewel"],
+    "slot": "diadem",
+    "effects": { "roll_bonus": { "intelligence": 1 } }
+  },
+  {
+    "id": "silver_necklace",
+    "name": {
+      "es": "collar de plata",
+      "en": "silver necklace"
+    },
+    "description": {
+      "es": "Fino, frío y demasiado bonito para este lugar.",
+      "en": "Thin, cold and far too pretty for this place."
+    },
+    "tier": 2,
+    "tags": ["jewel"],
+    "slot": "necklace",
+    "effects": { "roll_bonus": { "charisma": 1 } }
+  }
+]

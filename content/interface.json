@@ -1,0 +1,918 @@
+{
+  "game.title": {
+    "es": "Rogue Pink",
+    "en": "Rogue Pink"
+  },
+  "title.new_game": {
+    "es": "Nueva partida",
+    "en": "New game"
+  },
+  "title.continue": {
+    "es": "Continuar partida",
+    "en": "Continue game"
+  },
+  "title.back": {
+    "es": "Volver al título",
+    "en": "Back to the title"
+  },
+  "title.show_risk": {
+    "es": "Mostrar el riesgo de cada opción",
+    "en": "Show how risky each option is"
+  },
+  "credits.game": {
+    "es": "Game by PinkCat83",
+    "en": "Game by PinkCat83"
+  },
+  "credits.music": {
+    "es": "Music by Retro Indie Josh",
+    "en": "Music by Retro Indie Josh"
+  },
+  "credits.music_license": {
+    "es": "Contains music (c)2025 Retro Indie Josh (https://retroindiejosh.itch.io). Licensed under Creative Commons Attribution 4.0 International",
+    "en": "Contains music (c)2025 Retro Indie Josh (https://retroindiejosh.itch.io). Licensed under Creative Commons Attribution 4.0 International"
+  },
+  "app.title": {
+    "es": "Generador de mapas",
+    "en": "Map generator"
+  },
+  "app.loading": {
+    "es": "Cargando…",
+    "en": "Loading…"
+  },
+  "app.language": {
+    "es": "Idioma",
+    "en": "Language"
+  },
+  "app.music": {
+    "es": "Música",
+    "en": "Music"
+  },
+  "app.volume": {
+    "es": "Volumen de la música",
+    "en": "Music volume"
+  },
+  "seed.label": {
+    "es": "Semilla",
+    "en": "Seed"
+  },
+  "seed.load": {
+    "es": "Cargar semilla",
+    "en": "Load seed"
+  },
+  "map.new": {
+    "es": "Nuevo mapa",
+    "en": "New map"
+  },
+  "map.canvas": {
+    "es": "Mapa del piso",
+    "en": "Floor map"
+  },
+  "player.play": {
+    "es": "Reproducir",
+    "en": "Play"
+  },
+  "player.pause": {
+    "es": "Pausar",
+    "en": "Pause"
+  },
+  "player.back": {
+    "es": "Paso anterior",
+    "en": "Previous step"
+  },
+  "player.forward": {
+    "es": "Paso siguiente",
+    "en": "Next step"
+  },
+  "player.start": {
+    "es": "Ir al principio",
+    "en": "Go to the start"
+  },
+  "player.end": {
+    "es": "Ir al final",
+    "en": "Go to the end"
+  },
+  "player.progress": {
+    "es": "Paso",
+    "en": "Step"
+  },
+  "player.speed": {
+    "es": "Velocidad",
+    "en": "Speed"
+  },
+  "speed.slow": {
+    "es": "Lenta",
+    "en": "Slow"
+  },
+  "speed.normal": {
+    "es": "Normal",
+    "en": "Normal"
+  },
+  "speed.fast": {
+    "es": "Rápida",
+    "en": "Fast"
+  },
+  "explore.enter": {
+    "es": "Jugar",
+    "en": "Play the floor"
+  },
+  "explore.leave": {
+    "es": "Ver el mapa entero",
+    "en": "See the whole map"
+  },
+  "explore.help": {
+    "es": "Haz clic en el mapa para moverte, o usa las flechas del teclado o WASD.",
+    "en": "Click on the map to move, or use the arrow keys or WASD."
+  },
+  "explore.help_touch": {
+    "es": "Toca una casilla iluminada para caminar hasta ella.",
+    "en": "Tap a lit tile to walk to it."
+  },
+  "explore.exit": {
+    "es": "Has encontrado la salida.",
+    "en": "You found the exit."
+  },
+  "explore.starving": {
+    "es": "No te queda comida: cada paso te quita vida.",
+    "en": "You are out of food: every step costs you health."
+  },
+  "explore.item_used": {
+    "es": "Usas: {item} ({changes}).",
+    "en": "Used: {item} ({changes})."
+  },
+  "explore.no_changes": {
+    "es": "sin efecto",
+    "en": "no effect"
+  },
+  "explore.item_useless": {
+    "es": "Ahora no te serviría de nada: {item}. No lo gastas.",
+    "en": "It would do nothing for you now: {item}. You keep it."
+  },
+  "explore.item_not_usable": {
+    "es": "Esto no se puede usar así: {item}.",
+    "en": "This cannot be used like that: {item}."
+  },
+  "descend.text": {
+    "es": "Has encontrado la salida. Unas escaleras bajan hacia la oscuridad.",
+    "en": "You found the exit. A flight of stairs goes down into the dark."
+  },
+  "descend.go": {
+    "es": "Bajar al piso {n}",
+    "en": "Go down to floor {n}"
+  },
+  "descend.stay": {
+    "es": "Quedarte en este piso",
+    "en": "Stay on this floor"
+  },
+  "phase.title": {
+    "es": "Orden de generación",
+    "en": "Generation order"
+  },
+  "phase.main": {
+    "es": "Camino directo",
+    "en": "Direct path"
+  },
+  "phase.branches": {
+    "es": "Ramificaciones",
+    "en": "Branches"
+  },
+  "phase.extras": {
+    "es": "Salas extra",
+    "en": "Extra rooms"
+  },
+  "phase.obstacles": {
+    "es": "Obstáculos",
+    "en": "Obstacles"
+  },
+  "phase.events": {
+    "es": "Eventos",
+    "en": "Events"
+  },
+  "phase.empty": {
+    "es": "nada en este mapa",
+    "en": "none on this map"
+  },
+  "phase.steps": {
+    "es": "{n} pasos",
+    "en": "{n} steps"
+  },
+  "phase.one_step": {
+    "es": "1 paso",
+    "en": "1 step"
+  },
+  "dir.right": {
+    "es": "la derecha",
+    "en": "right"
+  },
+  "dir.left": {
+    "es": "la izquierda",
+    "en": "left"
+  },
+  "dir.up": {
+    "es": "arriba",
+    "en": "up"
+  },
+  "dir.down": {
+    "es": "abajo",
+    "en": "down"
+  },
+  "step.start": {
+    "es": "Punto de partida. El dado saca {die}: hacia {dir}.",
+    "en": "Starting point. The die rolls {die}: heading {dir}."
+  },
+  "step.corridor_leave": {
+    "es": "Sale un pasillo de la sala hacia {dir}.",
+    "en": "A corridor leaves the room, heading {dir}."
+  },
+  "step.corridor_straight": {
+    "es": "Casilla {n} del pasillo: sigue recto hacia {dir}.",
+    "en": "Corridor tile {n}: straight on, heading {dir}."
+  },
+  "step.corridor_turn": {
+    "es": "Casilla {n} del pasillo: el dado saca {die} y gira hacia {dir}.",
+    "en": "Corridor tile {n}: the die rolls {die} and it turns {dir}."
+  },
+  "step.corridor_cross": {
+    "es": "Casilla {n} del pasillo: cruza algo que ya existía.",
+    "en": "Corridor tile {n}: it crosses something already there."
+  },
+  "step.room": {
+    "es": "Sala {n}, de {w}×{h}.",
+    "en": "Room {n}, {w}×{h}."
+  },
+  "step.extra_room": {
+    "es": "El callejón gana una sala extra de {w}×{h}.",
+    "en": "The dead end gets an extra {w}×{h} room."
+  },
+  "step.exit": {
+    "es": "La salida queda en la última sala del camino directo.",
+    "en": "The exit goes in the last room of the direct path."
+  },
+  "step.obstacle": {
+    "es": "Un obstáculo, fuera del camino directo.",
+    "en": "An obstacle, away from the direct path."
+  },
+  "step.event_room": {
+    "es": "Un evento en una sala.",
+    "en": "An event in a room."
+  },
+  "step.event_corridor": {
+    "es": "Un evento en un pasillo.",
+    "en": "An event in a corridor."
+  },
+  "legend.title": {
+    "es": "En este mapa",
+    "en": "On this map"
+  },
+  "legend.start": {
+    "es": "Inicio",
+    "en": "Start"
+  },
+  "legend.exit": {
+    "es": "Salida",
+    "en": "Exit"
+  },
+  "legend.event": {
+    "es": "Eventos",
+    "en": "Events"
+  },
+  "legend.obstacle": {
+    "es": "Obstáculos",
+    "en": "Obstacles"
+  },
+  "legend.room": {
+    "es": "Salas",
+    "en": "Rooms"
+  },
+  "legend.path": {
+    "es": "Mostrar camino directo",
+    "en": "Show direct path"
+  },
+  "creator.title": {
+    "es": "Crea tu personaje",
+    "en": "Create your character"
+  },
+  "creator.name": {
+    "es": "Nombre",
+    "en": "Name"
+  },
+  "creator.name_use": {
+    "es": "Aparecerá en la historia de tu aventura",
+    "en": "It will appear in the story of your adventure"
+  },
+  "creator.default_name": {
+    "es": "Protagonista",
+    "en": "Protagonist"
+  },
+  "creator.gender": {
+    "es": "Género",
+    "en": "Gender"
+  },
+  "creator.gender_use": {
+    "es": "También aparecerá en la historia",
+    "en": "It will appear in the story too"
+  },
+  "creator.gender_missing": {
+    "es": "Elige una opción",
+    "en": "Choose an option"
+  },
+  "gender.man": {
+    "es": "Hombre",
+    "en": "Man"
+  },
+  "gender.woman": {
+    "es": "Mujer",
+    "en": "Woman"
+  },
+  "gender.other": {
+    "es": "Otro",
+    "en": "Other"
+  },
+  "creator.points": {
+    "es": "Puntos por repartir: {n}",
+    "en": "Points left: {n}"
+  },
+  "creator.traits_left": {
+    "es": "Rasgos por elegir: {n}",
+    "en": "Traits left to choose: {n}"
+  },
+  "creator.less": {
+    "es": "Quitar un punto de {stat}",
+    "en": "Take a point from {stat}"
+  },
+  "creator.more": {
+    "es": "Añadir un punto a {stat}",
+    "en": "Add a point to {stat}"
+  },
+  "creator.cancel": {
+    "es": "Cancelar",
+    "en": "Cancel"
+  },
+  "creator.random": {
+    "es": "Al azar",
+    "en": "Random"
+  },
+  "creator.page": {
+    "es": "Pantalla {n} de {total}",
+    "en": "Screen {n} of {total}"
+  },
+  "creator.next": {
+    "es": "Siguiente",
+    "en": "Next"
+  },
+  "creator.back": {
+    "es": "Atrás",
+    "en": "Back"
+  },
+  "creator.missing": {
+    "es": "Te falta en la pantalla anterior: {list}",
+    "en": "Still to do on the previous screen: {list}"
+  },
+  "creator.missing_gender": {
+    "es": "elegir el género",
+    "en": "choose a gender"
+  },
+  "creator.missing_points": {
+    "es": "repartir puntos ({n})",
+    "en": "share out points ({n})"
+  },
+  "creator.accept": {
+    "es": "Empezar",
+    "en": "Start"
+  },
+  "stat.strength": {
+    "es": "Fuerza",
+    "en": "Strength"
+  },
+  "stat.strength.description": {
+    "es": "Golpear, forzar, aguantar. Cuando no hay otra manera, es por las malas.",
+    "en": "Hitting, forcing, holding on. When there is no other way, the hard way."
+  },
+  "stat.agility": {
+    "es": "Agilidad",
+    "en": "Agility"
+  },
+  "stat.agility.description": {
+    "es": "Correr, saltar y tener las manos rápidas. Sirve para no estar donde cae el golpe.",
+    "en": "Running, jumping and quick hands. Helps you not to be where the blow lands."
+  },
+  "stat.intelligence": {
+    "es": "Inteligencia",
+    "en": "Intelligence"
+  },
+  "stat.intelligence.description": {
+    "es": "Observar, recordar y entender lo que tienes delante antes de tocarlo.",
+    "en": "Watching, remembering and understanding what is in front of you before touching it."
+  },
+  "stat.charisma": {
+    "es": "Carisma",
+    "en": "Charisma"
+  },
+  "stat.charisma.description": {
+    "es": "Convencer, calmar y caer bien, incluso a quien no debería escucharte.",
+    "en": "Persuading, soothing and being liked, even by those who should not listen to you."
+  },
+  "stat.luck": {
+    "es": "Suerte",
+    "en": "Luck"
+  },
+  "stat.luck.description": {
+    "es": "Lo que queda cuando ya no depende de ti. A veces basta.",
+    "en": "What is left when it is out of your hands. Sometimes it is enough."
+  },
+  "resource.health": {
+    "es": "Vida",
+    "en": "Health"
+  },
+  "resource.sanity": {
+    "es": "Cordura",
+    "en": "Sanity"
+  },
+  "resource.food": {
+    "es": "Comida",
+    "en": "Food"
+  },
+  "resource.gold": {
+    "es": "Oro",
+    "en": "Gold"
+  },
+  "resource.floor": {
+    "es": "Piso",
+    "en": "Floor"
+  },
+  "resource.light": {
+    "es": "Luz",
+    "en": "Light"
+  },
+  "sheet.resources": {
+    "es": "Estado del personaje",
+    "en": "Character status"
+  },
+  "sheet.stats": {
+    "es": "Estadísticas",
+    "en": "Stats"
+  },
+  "sheet.traits": {
+    "es": "Rasgos",
+    "en": "Traits"
+  },
+  "sheet.items": {
+    "es": "Inventario ({n}/{max})",
+    "en": "Inventory ({n}/{max})"
+  },
+  "sheet.jewels": {
+    "es": "Joyas",
+    "en": "Jewels"
+  },
+  "sheet.empty_slot": {
+    "es": "Hueco vacío",
+    "en": "Empty slot"
+  },
+  "sheet.no_jewel": {
+    "es": "Nada",
+    "en": "None"
+  },
+  "effect.usable": {
+    "es": "Al usarlo: {changes}",
+    "en": "When used: {changes}"
+  },
+  "effect.unknown": {
+    "es": "Efecto desconocido",
+    "en": "Unknown effect"
+  },
+  "effect.range": {
+    "es": "{min} a {max}",
+    "en": "{min} to {max}"
+  },
+  "effect.single_use": {
+    "es": "Un solo uso",
+    "en": "Single use"
+  },
+  "effect.bonus": {
+    "es": "{amount} a la tirada al usarlo",
+    "en": "{amount} to the roll when used"
+  },
+  "effect.roll_bonus": {
+    "es": "{amount} a las tiradas de {stat}",
+    "en": "{amount} to {stat} rolls"
+  },
+  "effect.max_bonus": {
+    "es": "{amount} a la {resource} máxima",
+    "en": "{amount} to maximum {resource}"
+  },
+  "effect.event_food_saving": {
+    "es": "Los eventos gastan {n} menos de comida (mínimo 1)",
+    "en": "Events take {n} less food (at least 1)"
+  },
+  "effect.light_radius": {
+    "es": "{amount} de luz",
+    "en": "{amount} light"
+  },
+  "effect.min_light_radius": {
+    "es": "Luz mínima: {n}",
+    "en": "Minimum light: {n}"
+  },
+  "effect.inventory_slots": {
+    "es": "{amount} de espacio para objetos",
+    "en": "{amount} item slots"
+  },
+  "effect.uses": {
+    "es": "Usos restantes: {n}",
+    "en": "Uses left: {n}"
+  },
+  "sheet.uses": {
+    "es": "Usos: {n}",
+    "en": "Uses: {n}"
+  },
+  "sheet.use": {
+    "es": "Clic derecho para usarlo",
+    "en": "Right-click to use it"
+  },
+  "sheet.use_useless": {
+    "es": "Clic derecho para usarlo, pero ahora no te serviría de nada",
+    "en": "Right-click to use it, but it would do nothing for you now"
+  },
+  "sheet.use_button": {
+    "es": "Usar",
+    "en": "Use"
+  },
+  "sheet.useless": {
+    "es": "Ahora no te serviría de nada",
+    "en": "It would do nothing for you now"
+  },
+  "sheet.new_character": {
+    "es": "Nuevo personaje",
+    "en": "New character"
+  },
+  "slot.ring": {
+    "es": "Anillo",
+    "en": "Ring"
+  },
+  "slot.bracelet": {
+    "es": "Pulsera",
+    "en": "Bracelet"
+  },
+  "slot.diadem": {
+    "es": "Diadema",
+    "en": "Diadem"
+  },
+  "slot.necklace": {
+    "es": "Collar",
+    "en": "Necklace"
+  },
+  "risk.confident": {
+    "es": "Seguro de sí mismo",
+    "en": "Confident"
+  },
+  "risk.favorable": {
+    "es": "Favorable",
+    "en": "Favorable"
+  },
+  "risk.risky": {
+    "es": "Arriesgado",
+    "en": "Risky"
+  },
+  "risk.desperate": {
+    "es": "Desesperado",
+    "en": "Desperate"
+  },
+  "risk.nearly_impossible": {
+    "es": "Casi imposible",
+    "en": "Nearly impossible"
+  },
+  "scene.continue": {
+    "es": "Continuar",
+    "en": "Continue"
+  },
+  "scene.missing_image": {
+    "es": "Falta la imagen {file}",
+    "en": "Missing image: {file}"
+  },
+  "scene.lost_item": {
+    "es": "Pierdes: {item}",
+    "en": "Lost: {item}"
+  },
+  "scene.found_item": {
+    "es": "Encuentras: {item}",
+    "en": "Found: {item}"
+  },
+  "scene.no_room": {
+    "es": "No tienes sitio para esto: {item}. ¿Qué dejas atrás?",
+    "en": "You have no room for this: {item}. What do you leave behind?"
+  },
+  "scene.leave_item": {
+    "es": "Dejar: {item}",
+    "en": "Leave: {item}"
+  },
+  "scene.no_room_use": {
+    "es": "No tienes sitio para esto: {item}. Puedes usar algo ahora o dejar algo atrás.",
+    "en": "You have no room for this: {item}. You can use something now or leave something behind."
+  },
+  "scene.use_heading": {
+    "es": "Usar ahora",
+    "en": "Use now"
+  },
+  "scene.leave_heading": {
+    "es": "Dejar atrás",
+    "en": "Leave behind"
+  },
+  "scene.use_item": {
+    "es": "Usar: {item}",
+    "en": "Use: {item}"
+  },
+  "scene.new_item": {
+    "es": "recién encontrado",
+    "en": "just found"
+  },
+  "scene.useless": {
+    "es": "ahora no te serviría",
+    "en": "no use right now"
+  },
+  "scene.item_fits": {
+    "es": "Ahora te cabe: {item}",
+    "en": "Now you have room for: {item}"
+  },
+  "death.event": {
+    "es": "No sobrevives al encuentro. Tu aventura termina aquí.",
+    "en": "You do not survive the encounter. Your adventure ends here."
+  },
+  "death.item": {
+    "es": "Lo que has usado acaba contigo. Tu aventura termina aquí.",
+    "en": "What you used is the end of you. Your adventure ends here."
+  },
+  "death.starved": {
+    "es": "El hambre puede contigo. Tu aventura termina aquí.",
+    "en": "Hunger gets the better of you. Your adventure ends here."
+  },
+  "story.success": {
+    "es": "Éxito",
+    "en": "Success"
+  },
+  "story.failure": {
+    "es": "Fracaso",
+    "en": "Failure"
+  },
+  "story.open": {
+    "es": "Leer y guardar la historia",
+    "en": "Read and save the story"
+  },
+  "story.title": {
+    "es": "La historia de tu aventura",
+    "en": "The story of your adventure"
+  },
+  "story.title_named": {
+    "es": "La historia de {name}",
+    "en": "The story of {name}"
+  },
+  "story.filename": {
+    "es": "historia",
+    "en": "story"
+  },
+  "story.close": {
+    "es": "Cerrar",
+    "en": "Close"
+  },
+  "story.copy": {
+    "es": "Copiar",
+    "en": "Copy"
+  },
+  "story.save": {
+    "es": "Guardar en un archivo",
+    "en": "Save to a file"
+  },
+  "story.saved": {
+    "es": "Guardada como {file}",
+    "en": "Saved as {file}"
+  },
+  "story.save_failed": {
+    "es": "No se ha guardado el archivo. Puedes usar «Copiar».",
+    "en": "The file was not saved. You can use “Copy”."
+  },
+  "story.copied": {
+    "es": "Historia copiada",
+    "en": "Story copied"
+  },
+  "story.copy_failed": {
+    "es": "No se pudo copiar",
+    "en": "Could not copy"
+  },
+  "story.character": {
+    "es": "El personaje",
+    "en": "The character"
+  },
+  "story.name": {
+    "es": "Nombre: {name}",
+    "en": "Name: {name}"
+  },
+  "story.gender": {
+    "es": "Género: {gender}",
+    "en": "Gender: {gender}"
+  },
+  "story.carries": {
+    "es": "Lleva encima: {items}",
+    "en": "Carrying: {items}"
+  },
+  "story.nothing": {
+    "es": "nada",
+    "en": "nothing"
+  },
+  "story.floor": {
+    "es": "Entra en el piso {floor}.",
+    "en": "Enters floor {floor}."
+  },
+  "story.floor_seed": {
+    "es": "Entra en el piso {floor} (mapa «{seed}»).",
+    "en": "Enters floor {floor} (map “{seed}”)."
+  },
+  "story.event": {
+    "es": "Suceso {n} (paso {step})",
+    "en": "Event {n} (step {step})"
+  },
+  "story.options": {
+    "es": "Opciones:",
+    "en": "Options:"
+  },
+  "story.choice": {
+    "es": "Decisión: {option}",
+    "en": "Decision: {option}"
+  },
+  "story.change": {
+    "es": "{resource}: {amount} (de {before} a {after})",
+    "en": "{resource}: {amount} (from {before} to {after})"
+  },
+  "story.left_item": {
+    "es": "Deja atrás: {item}",
+    "en": "Leaves behind: {item}"
+  },
+  "story.item_used": {
+    "es": "Paso {step}. Usa: {item}.",
+    "en": "Step {step}. Uses: {item}."
+  },
+  "story.item_spent": {
+    "es": "No queda nada.",
+    "en": "Nothing is left of it."
+  },
+  "story.food": {
+    "es": "Paso {step}. Le quedan {total} de comida.",
+    "en": "Step {step}. {total} food left."
+  },
+  "story.hunger_one": {
+    "es": "Paso {step}. Camina sin comida.",
+    "en": "Step {step}. Walking without food."
+  },
+  "story.hunger": {
+    "es": "Pasos {step} a {last}. Camina sin comida.",
+    "en": "Steps {step} to {last}. Walking without food."
+  },
+  "story.exit": {
+    "es": "Paso {step}. Encuentra la salida.",
+    "en": "Step {step}. Finds the exit."
+  },
+  "story.end": {
+    "es": "Fin de la aventura",
+    "en": "End of the adventure"
+  },
+  "story.so_far": {
+    "es": "La aventura continúa",
+    "en": "The adventure goes on"
+  },
+  "story.summary": {
+    "es": "Pasos: {steps} · Sucesos: {events}",
+    "en": "Steps: {steps} · Events: {events}"
+  },
+  "settings.title": {
+    "es": "Ajustes del piso {n}",
+    "en": "Floor {n} settings"
+  },
+  "settings.apply": {
+    "es": "Generar con estos ajustes",
+    "en": "Generate with these settings"
+  },
+  "settings.reset": {
+    "es": "Restaurar",
+    "en": "Restore"
+  },
+  "settings.copy": {
+    "es": "Copiar JSON",
+    "en": "Copy JSON"
+  },
+  "settings.copied": {
+    "es": "Copiado",
+    "en": "Copied"
+  },
+  "settings.copy_failed": {
+    "es": "No se pudo copiar",
+    "en": "Could not copy"
+  },
+  "error.too_low": {
+    "es": "«{field}» debe ser un número entero de {limit} o más.",
+    "en": "“{field}” must be a whole number, {limit} or more."
+  },
+  "error.too_high": {
+    "es": "«{field}» no puede pasar de {limit}.",
+    "en": "“{field}” cannot be over {limit}."
+  },
+  "error.min_over_max": {
+    "es": "«{field}» no puede ser mayor que «{other}».",
+    "en": "“{field}” cannot be higher than “{other}”."
+  },
+  "error.chance": {
+    "es": "«{field}» debe estar entre 0 y 1.",
+    "en": "“{field}” must be between 0 and 1."
+  },
+  "error.impossible": {
+    "es": "Con estos ajustes no cabe ningún mapa. Prueba con salas más pequeñas o pasillos más largos.",
+    "en": "No map fits these settings. Try smaller rooms or longer corridors."
+  },
+  "error.load": {
+    "es": "No se han podido cargar los datos. Si abres el juego en tu ordenador, hace falta un servidor local.",
+    "en": "The data could not be loaded. To open the game on your computer you need a local server."
+  },
+  "config.min_corridor_length": {
+    "es": "Largo mínimo de pasillo",
+    "en": "Minimum corridor length"
+  },
+  "config.max_corridor_length": {
+    "es": "Largo máximo de pasillo",
+    "en": "Maximum corridor length"
+  },
+  "config.corridor_continue_chance": {
+    "es": "Probabilidad de alargar el pasillo",
+    "en": "Chance to extend a corridor"
+  },
+  "config.straight_chance": {
+    "es": "Probabilidad de seguir recto",
+    "en": "Chance to go straight on"
+  },
+  "config.min_rooms": {
+    "es": "Mínimo de salas",
+    "en": "Minimum rooms"
+  },
+  "config.max_rooms": {
+    "es": "Máximo de salas",
+    "en": "Maximum rooms"
+  },
+  "config.min_main_path_rooms": {
+    "es": "Mínimo de salas hasta la salida",
+    "en": "Minimum rooms to the exit"
+  },
+  "config.max_main_path_rooms": {
+    "es": "Máximo de salas hasta la salida",
+    "en": "Maximum rooms to the exit"
+  },
+  "config.extra_room_chance": {
+    "es": "Probabilidad de sala extra en un callejón",
+    "en": "Chance of an extra room at a dead end"
+  },
+  "config.min_room_size": {
+    "es": "Lado mínimo de sala",
+    "en": "Minimum room side"
+  },
+  "config.max_room_size": {
+    "es": "Lado máximo de sala",
+    "en": "Maximum room side"
+  },
+  "config.min_corridors_per_room": {
+    "es": "Mínimo de pasillos por sala",
+    "en": "Minimum corridors per room"
+  },
+  "config.max_corridors_per_room": {
+    "es": "Máximo de pasillos por sala",
+    "en": "Maximum corridors per room"
+  },
+  "config.allow_obstacles": {
+    "es": "Permitir obstáculos",
+    "en": "Allow obstacles"
+  },
+  "config.min_room_size_with_obstacles": {
+    "es": "Lado mínimo de sala con obstáculos",
+    "en": "Minimum room side with obstacles"
+  },
+  "config.min_obstacles": {
+    "es": "Mínimo de obstáculos por sala",
+    "en": "Minimum obstacles per room"
+  },
+  "config.max_obstacles": {
+    "es": "Máximo de obstáculos por sala",
+    "en": "Maximum obstacles per room"
+  },
+  "config.min_events_per_corridor": {
+    "es": "Mínimo de eventos por pasillo",
+    "en": "Minimum events per corridor"
+  },
+  "config.max_events_per_corridor": {
+    "es": "Máximo de eventos por pasillo",
+    "en": "Maximum events per corridor"
+  },
+  "config.min_events_per_room": {
+    "es": "Mínimo de eventos por sala",
+    "en": "Minimum events per room"
+  },
+  "config.max_events_per_room": {
+    "es": "Máximo de eventos por sala",
+    "en": "Maximum events per room"
+  },
+  "config.room_tiles_per_event": {
+    "es": "Casillas de sala por cada evento",
+    "en": "Room tiles needed per event"
+  }
+}

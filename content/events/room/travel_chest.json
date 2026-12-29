@@ -1,0 +1,24 @@
+{
+  "id": "travel_chest",
+  "sprite": "chest",
+  "min_floor": 1,
+  "max_floor": 1,
+  "text": { "es": "Un pequeño cofre de viaje quedó olvidado en un rincón. Tiene las correas sueltas.", "en": "A small travel chest was left behind in a corner. Its straps are undone." },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": { "es": "No hacer nada", "en": "Do nothing" },
+      "result": {
+        "text": { "es": "No es tuyo, y sigues tu camino.", "en": "It is not yours, and you go on your way." }
+      }
+    },
+    {
+      "id": "open",
+      "label": { "es": "Mirar dentro", "en": "Look inside" },
+      "result": {
+        "text": { "es": "Entre ropa vieja aparecen un trozo de queso y unas tiras de tocino.", "en": "Among the old clothes you find a piece of cheese and some strips of bacon." },
+        "food": [20, 35]
+      }
+    }
+  ]
+}

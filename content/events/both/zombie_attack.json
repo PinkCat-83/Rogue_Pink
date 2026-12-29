@@ -1,0 +1,98 @@
+{
+  "id": "zombie_attack",
+  "sprite": "zombie",
+  "min_floor": 1,
+  "text": {
+    "es": "Te ataca un zombie, quien arremete contra ti.",
+    "en": "A zombie attacks, lunging straight at you."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Te quedas inmóvil. El zombie te muerde a gusto antes de perder el interés.",
+          "en": "You stand still. The zombie bites its fill before losing interest."
+        },
+        "health": -30,
+        "sanity": -1
+      }
+    },
+    {
+      "id": "use_fists",
+      "label": {
+        "es": "Atacar con tus puños",
+        "en": "Attack with your fists"
+      },
+      "roll": { "stat": "strength", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Lo derribas a golpes, aunque te llevas algún arañazo.",
+          "en": "You beat it to the ground, though you take a few scratches."
+        },
+        "health": -10
+      },
+      "failure": {
+        "text": {
+          "es": "Tus golpes no le hacen nada. Los suyos a ti, sí.",
+          "en": "Your punches do nothing to it. Its punches do plenty to you."
+        },
+        "health": -30
+      }
+    },
+    {
+      "id": "use_holy",
+      "label": {
+        "es": "Usar objeto sagrado ({item})",
+        "en": "Use a holy object ({item})"
+      },
+      "requires": { "tag": "holy" },
+      "roll": { "stat": "intelligence", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "El zombie se deshace en cenizas. Por un momento, todo parece tener sentido.",
+          "en": "The zombie crumbles to ash. For a moment, everything seems to make sense."
+        },
+        "sanity": 1,
+        "lose_item_chance": 1
+      },
+      "failure": {
+        "text": {
+          "es": "Te tiembla la mano y el zombie se te echa encima.",
+          "en": "Your hand shakes and the zombie is upon you."
+        },
+        "health": -20,
+        "lose_item_chance": 1
+      }
+    },
+    {
+      "id": "use_blade",
+      "label": {
+        "es": "Usar arma de corte ({item})",
+        "en": "Use a bladed weapon ({item})"
+      },
+      "requires": { "tag": "sharp" },
+      "roll": { "stat": "strength", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Lo derribas de un tajo. Entre sus harapos había unas monedas.",
+          "en": "You cut it down in one stroke. There were some coins among its rags."
+        },
+        "gold": 5,
+        "lose_item_chance": 0.1
+      },
+      "failure": {
+        "text": {
+          "es": "El filo resbala y el zombie te alcanza.",
+          "en": "The blade slips and the zombie reaches you."
+        },
+        "health": -20,
+        "lose_item_chance": 0.3
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "starving_dog",
+  "sprite": "dog",
+  "min_floor": 1,
+  "text": {
+    "es": "Un perro famélico te corta el paso y gruñe.",
+    "en": "A starving dog blocks your way and growls."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Tu quietud no lo convence. Te muerde y se va.",
+          "en": "Your stillness does not convince it. It bites you and leaves."
+        },
+        "health": -20
+      }
+    },
+    {
+      "id": "feed",
+      "label": {
+        "es": "Darle de comer ({item})",
+        "en": "Feed it ({item})"
+      },
+      "requires": { "tag": "food" },
+      "result": {
+        "text": {
+          "es": "Devora la comida, se aleja y vuelve con algo entre los dientes.",
+          "en": "It wolfs down the food, trots off and comes back with something in its teeth."
+        },
+        "sanity": 2,
+        "gain_item": ["bone_bracelet", { "tag": "rope" }, { "tag": "fire" }],
+        "lose_item_chance": 1
+      }
+    },
+    {
+      "id": "calm",
+      "label": {
+        "es": "Calmarlo con tu voz",
+        "en": "Calm it with your voice"
+      },
+      "roll": { "stat": "charisma", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Baja las orejas y se deja acariciar.",
+          "en": "It lowers its ears and lets you pet it."
+        },
+        "sanity": 1
+      },
+      "failure": {
+        "text": {
+          "es": "No le gusta tu tono.",
+          "en": "It does not like your tone."
+        },
+        "health": -20
+      }
+    },
+    {
+      "id": "scare",
+      "label": {
+        "es": "Asustarlo",
+        "en": "Scare it away"
+      },
+      "roll": { "stat": "strength", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Golpeas la pared y huye con el rabo entre las patas.",
+          "en": "You bang on the wall and it runs off with its tail between its legs."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Ladras tú, muerde él.",
+          "en": "You bark. It bites."
+        },
+        "health": -25
+      }
+    },
+    {
+      "id": "run",
+      "label": {
+        "es": "Salir corriendo",
+        "en": "Run away"
+      },
+      "roll": { "stat": "agility", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Lo pierdes tras un par de esquinas.",
+          "en": "You lose it after a couple of corners."
+        },
+        "food": -3
+      },
+      "failure": {
+        "text": {
+          "es": "Corre más que tú.",
+          "en": "It is faster than you."
+        },
+        "food": -5,
+        "health": -20
+      }
+    }
+  ]
+}

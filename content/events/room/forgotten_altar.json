@@ -1,0 +1,112 @@
+{
+  "id": "forgotten_altar",
+  "sprite": "altar",
+  "min_floor": 1,
+  "text": {
+    "es": "Las velas de un altar olvidado siguen encendidas. Nadie debería haber bajado hasta aquí.",
+    "en": "The candles on a forgotten altar are still burning. Nobody should have come down this far."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Te vas en silencio. A tu espalda, alguien sopla las velas.",
+          "en": "You leave in silence. Behind you, someone blows out the candles."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "take_candle",
+      "label": {
+        "es": "Llevarte una vela",
+        "en": "Take a candle"
+      },
+      "result": {
+        "text": {
+          "es": "Ves mejor, aunque preferirías no haber visto la cara de la estatua.",
+          "en": "You can see better, though you wish you had not seen the face of the statue."
+        },
+        "light": 1,
+        "sanity": -1
+      }
+    },
+    {
+      "id": "pray",
+      "label": {
+        "es": "Rezar",
+        "en": "Pray"
+      },
+      "roll": { "stat": "charisma", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Algo te escucha, y hoy está de buen humor.",
+          "en": "Something listens, and today it is in a good mood."
+        },
+        "health": 30,
+        "sanity": 1
+      },
+      "failure": {
+        "text": {
+          "es": "Algo te escucha. Ojalá no lo hubiera hecho.",
+          "en": "Something listens. You wish it had not."
+        },
+        "sanity": -1
+      }
+    },
+    {
+      "id": "take_offering",
+      "label": {
+        "es": "Llevarte la ofrenda",
+        "en": "Take the offering"
+      },
+      "roll": { "stat": "agility", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Las monedas pesan más de lo que deberían, pero son tuyas.",
+          "en": "The coins weigh more than they should, but they are yours."
+        },
+        "gold": 15
+      },
+      "failure": {
+        "text": {
+          "es": "La mano de piedra se cierra sobre la tuya.",
+          "en": "The stone hand closes over yours."
+        },
+        "health": -25,
+        "sanity": -1
+      }
+    },
+    {
+      "id": "offer_relic",
+      "label": {
+        "es": "Ofrecer un objeto sagrado ({item})",
+        "en": "Offer a holy object ({item})"
+      },
+      "requires": { "tag": "holy" },
+      "roll": { "stat": "intelligence", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "Las velas arden con más fuerza y tus heridas dejan de doler.",
+          "en": "The candles burn brighter and your wounds stop hurting."
+        },
+        "health": 50,
+        "sanity": 2,
+        "lose_item_chance": 1
+      },
+      "failure": {
+        "text": {
+          "es": "El altar acepta tu regalo sin más. Al menos te sientes en paz.",
+          "en": "The altar simply takes your gift. At least you feel at peace."
+        },
+        "sanity": 1,
+        "lose_item_chance": 1
+      }
+    }
+  ]
+}

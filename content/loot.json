@@ -1,0 +1,10 @@
+{
+  "loot_1": [
+    { "chance": 70, "food": [5, 15] },
+    { "chance": 30, "gain_item": [{ "tag": "tool", "tiers": [2] }, { "tag": "sharp", "tiers": [1] }] }
+  ],
+  "p1_gold_or_random_potion": [
+    { "chance": 50, "gold": [5, 20] },
+    { "chance": 50, "gain_item": [{ "tag": "potion" }] }
+  ]
+}

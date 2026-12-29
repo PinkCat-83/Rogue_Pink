@@ -1,0 +1,16 @@
+{
+  "id": "copper_ring",
+  "sprite": "copper_ring",
+  "name": {
+    "es": "anillo de cobre",
+    "en": "copper ring"
+  },
+  "description": {
+    "es": "Te deja una marca verde en el dedo.",
+    "en": "It leaves a green mark on your finger."
+  },
+  "tier": 1,
+  "tags": ["jewel"],
+  "slot": "ring",
+  "effects": { "roll_bonus": { "luck": 1 } }
+}

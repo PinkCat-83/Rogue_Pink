@@ -1,0 +1,24 @@
+{
+  "id": "dusty_chest",
+  "sprite": "chest",
+  "min_floor": 1,
+  "max_floor": 1,
+  "text": { "es": "Un cofre cubierto de polvo descansa contra la pared. No tiene cerradura.", "en": "A dust-covered chest rests against the wall. It has no lock." },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": { "es": "No hacer nada", "en": "Do nothing" },
+      "result": {
+        "text": { "es": "Lo dejas cerrado. El polvo sigue intacto.", "en": "You leave it closed. The dust stays undisturbed." }
+      }
+    },
+    {
+      "id": "open",
+      "label": { "es": "Abrir el cofre", "en": "Open the chest" },
+      "result": {
+        "text": { "es": "Pan duro envuelto en un paño y un puñado de nueces. Alguien pensaba volver.", "en": "Stale bread wrapped in a cloth and a handful of nuts. Someone meant to come back." },
+        "food": [20, 35]
+      }
+    }
+  ]
+}

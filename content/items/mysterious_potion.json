@@ -1,0 +1,88 @@
+{
+  "id": "mysterious_potion",
+  "name": {
+    "es": "poción misteriosa",
+    "en": "mysterious potion"
+  },
+  "description": {
+    "es": "Sin etiqueta. Cambia de color cuando no la miras.",
+    "en": "No label. It changes color when you are not looking."
+  },
+  "tier": 2,
+  "tags": ["potion"],
+  "usable": [
+    {
+      "chance": 12,
+      "text": {
+        "es": "Beber esa poción te ha endurecido los músculos.",
+        "en": "Drinking that potion has hardened your muscles."
+      },
+      "strength": 1
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "De pronto, tu cuerpo no pesa nada.",
+        "en": "All of a sudden, your body weighs nothing."
+      },
+      "agility": 1
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "Entiendes cosas que nadie te ha explicado.",
+        "en": "You understand things that nobody has told you."
+      },
+      "intelligence": 1
+    },
+    {
+      "chance": 8,
+      "text": {
+        "es": "Sabe a trébol. Algo, en alguna parte, se pone de tu lado.",
+        "en": "It tastes of clover. Something, somewhere, takes your side."
+      },
+      "luck": 2
+    },
+    {
+      "chance": 12,
+      "text": {
+        "es": "Los brazos te cuelgan como trapos. No vuelven a ser los de antes.",
+        "en": "Your arms hang like rags. They will never be the same again."
+      },
+      "strength": -2
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "La piel de la cara se te arruga y se te agrieta.",
+        "en": "The skin of your face wrinkles and cracks."
+      },
+      "charisma": -2
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "Una voz que no es la tuya empieza a pensar por ti.",
+        "en": "A voice that is not yours starts thinking for you."
+      },
+      "sanity": -2,
+      "intelligence": -1
+    },
+    {
+      "chance": 13,
+      "text": {
+        "es": "Te quema por dentro. Es veneno.",
+        "en": "It burns you from the inside. It is poison."
+      },
+      "health": [-70, -40]
+    },
+    {
+      "chance": 5,
+      "text": {
+        "es": "Se te para el corazón. Tarda demasiado en volver a latir.",
+        "en": "Your heart stops. It takes far too long to beat again."
+      },
+      "health": [-150, -100]
+    }
+  ]
+}

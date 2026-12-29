@@ -1,0 +1,15 @@
+{
+  "id": "dried_meat",
+  "sprite": "dried_meat",
+  "name": {
+    "es": "carne seca",
+    "en": "dried meat"
+  },
+  "description": {
+    "es": "Dura como el cuero. Huele mejor de lo que sabe.",
+    "en": "Tough as leather. It smells better than it tastes."
+  },
+  "tier": 1,
+  "tags": ["food"],
+  "usable": { "food": [20, 30] }
+}

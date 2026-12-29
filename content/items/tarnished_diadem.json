@@ -1,0 +1,16 @@
+{
+  "id": "tarnished_diadem",
+  "sprite": "tarnished_diadem",
+  "name": {
+    "es": "diadema deslustrada",
+    "en": "tarnished diadem"
+  },
+  "description": {
+    "es": "Perdió el brillo, no el porte.",
+    "en": "It lost its shine, not its poise."
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "diadem",
+  "effects": { "roll_bonus": { "intelligence": 1 } }
+}

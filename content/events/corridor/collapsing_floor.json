@@ -1,0 +1,115 @@
+{
+  "id": "collapsing_floor",
+  "sprite": "pit",
+  "icon": "none",
+  "min_floor": 1,
+  "text": {
+    "es": "El suelo cruje bajo tus pies y empieza a hundirse.",
+    "en": "The floor creaks beneath your feet and starts to give way."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "Caes con los escombros. Trepar de vuelta te cuesta sangre.",
+          "en": "You fall with the rubble. Climbing back up costs you blood."
+        },
+        "health": -35
+      }
+    },
+    {
+      "id": "jump",
+      "label": {
+        "es": "Saltar",
+        "en": "Jump"
+      },
+      "roll": { "stat": "agility", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Aterrizas al otro lado justo a tiempo.",
+          "en": "You land on the other side just in time."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Te quedas corto y te golpeas contra el borde.",
+          "en": "You fall short and slam against the edge."
+        },
+        "health": -25
+      }
+    },
+    {
+      "id": "grab_ledge",
+      "label": {
+        "es": "Agarrarte al borde",
+        "en": "Grab the ledge"
+      },
+      "roll": { "stat": "strength", "difficulty": 9 },
+      "success": {
+        "text": {
+          "es": "Aguantas y subes a pulso.",
+          "en": "You hold on and pull yourself up."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Los dedos no te aguantan.",
+          "en": "Your fingers cannot hold you."
+        },
+        "health": -25
+      }
+    },
+    {
+      "id": "use_rope",
+      "label": {
+        "es": "Descolgarte con cuidado ({item})",
+        "en": "Lower yourself down ({item})"
+      },
+      "requires": { "tag": "rope" },
+      "roll": { "stat": "agility", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Bajas con calma y hasta encuentras unas monedas entre los escombros.",
+          "en": "You climb down calmly and even find some coins in the rubble."
+        },
+        "gold": 5,
+        "lose_item_chance": 0.1
+      },
+      "failure": {
+        "text": {
+          "es": "El nudo se suelta a medio camino.",
+          "en": "The knot comes loose halfway down."
+        },
+        "health": -15,
+        "lose_item_chance": 0.5
+      }
+    },
+    {
+      "id": "trust_luck",
+      "label": {
+        "es": "Dejarte caer",
+        "en": "Let yourself fall"
+      },
+      "roll": { "stat": "luck", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Caes sobre algo blando que llevaba una bolsa de monedas. Mejor no mirar.",
+          "en": "You land on something soft that was carrying a bag of coins. Better not to look."
+        },
+        "gold": 10
+      },
+      "failure": {
+        "text": {
+          "es": "No había nada blando ahí abajo.",
+          "en": "There was nothing soft down there."
+        },
+        "health": -40
+      }
+    }
+  ]
+}

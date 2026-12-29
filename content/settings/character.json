@@ -1,0 +1,16 @@
+{
+  "health": 150,
+  "sanity": 5,
+  "food": 150,
+  "max_food": 500,
+  "gold": 0,
+  "food_per_step": 1,
+  "starvation_damage_per_step": 1,
+  "stats": ["strength", "agility", "intelligence", "charisma", "luck"],
+  "stat_points": 13,
+  "max_per_stat": 5,
+  "traits_to_choose": 2,
+  "inventory_slots": 5,
+  "jewel_slots": { "ring": 2, "bracelet": 2, "diadem": 1, "necklace": 1 },
+  "starting_items": ["rusty_knife", "holy_water", "health_potion"]
+}

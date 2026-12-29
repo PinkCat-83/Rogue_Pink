@@ -1,0 +1,34 @@
+{
+  "id": "bitten_green_apple",
+  "sprite": "bitten_green_apple",
+  "name": {
+    "es": "manzana verde mordida",
+    "en": "bitten green apple"
+  },
+  "description": {
+    "es": "Sólo Dios sabe cuándo fue mordida. Pero si el hambre aprieta...",
+    "en": "God only knows when it was bitten. But if you are hungry enough..."
+  },
+  "tier": 1,
+  "tags": ["food"],
+  "max_uses": 1,
+  "usable": [
+    {
+      "chance": 75,
+      "text": {
+        "es": "Contra todo pronóstico, conserva su sabor aún.",
+        "en": "Against all odds, it has kept its flavor."
+      },
+      "health": [1, 2],
+      "food": [10, 15]
+    },
+    {
+      "chance": 25,
+      "text": {
+        "es": "La única forma de describir el sabor de esa manzana es mediante improperios indignos de ser escuchados por nadie.",
+        "en": "The only way to describe the taste of that apple is with curses that nobody deserves to hear."
+      },
+      "health": [-15, -5]
+    }
+  ]
+}

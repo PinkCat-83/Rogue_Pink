@@ -1,0 +1,16 @@
+{
+  "id": "crowbar",
+  "sprite": "crowbar",
+  "name": {
+    "es": "palanca",
+    "en": "crowbar"
+  },
+  "description": {
+    "es": "Abre casi todo lo que no quiere abrirse.",
+    "en": "Opens most things that would rather stay shut."
+  },
+  "tier": 2,
+  "tags": ["tool"],
+  "bonus": 4,
+  "max_uses": 6
+}

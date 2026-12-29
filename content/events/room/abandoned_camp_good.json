@@ -1,0 +1,88 @@
+{
+  "id": "abandoned_camp_good",
+  "sprite": "abandoned_camp",
+  "min_floor": 1,
+  "text": [
+    { "es": "Encuentras un campamento abandonado con la comida lista." },
+    { "es": "En medio de la sala encuentras un campamento, abandonado hace muy poco. Quizás su dueño siga cerca, aunque todo parece indicar que no." }
+  ],
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada"
+      },
+      "result": {
+        "text": [
+          { "es": "Decides que el campamento no es tuyo, y se lo dejas a su legítimo dueño." },
+          { "es": "Con gran pesar continuas tu camino, incluso sabiendo que no volveras a ver este campamento." }
+        ]
+      }
+    },
+    {
+      "id": "eat_stew",
+      "label": {
+        "es": "Comerte el guiso"
+      },
+      "roll": { "stat": "luck", "difficulty": 3 },
+      "success": {
+        "text": [
+          { "es": "No sabes qué lleva, pero está buenísimo." },
+          { "es": "¿Era eso un toque de especias? No importa, está genial." }
+        ],
+        "food": [35, 45]
+      },
+      "failure": {
+        "text": [
+          { "es": "Te has saciado, pero... ¡a qué precio!" },
+          { "es": "Comes efusivamente el guiso y decides repetir, pero al llevar el cucharón al fondo del guiso descubres una rata muerta." },
+          { "es": "Sin duda, no esperabas encontrar una muela dentro del guiso. ¿O era tuya?" }
+        ],
+        "health": [-15, -10],
+        "food": [15, 20]
+      }
+    },
+    {
+      "id": "search_bags",
+      "label": {
+        "es": "Registrar el petate"
+      },
+      "roll": { "stat": "intelligence", "difficulty": 8 },
+      "success": {
+        "text": [
+          { "es": "Entre mantas viejas queda algo aprovechable." },
+          { "es": "¡Qué suerte! Aún hay cosas interesantes entre tanto trasto." }
+        ],
+        "gain_item": [{ "tag": "rope" }, { "tag": "food" }, { "tag": "fire" }, { "tag": "tool" }, { "tag": "potion" }]
+      },
+      "failure": {
+        "text": {
+          "es": "Pierdes un buen rato y solo encuentras trapos."
+        },
+        "food": -5
+      }
+    },
+    {
+      "id": "sleep",
+      "label": {
+        "es": "Echarte a dormir"
+      },
+      "roll": { "stat": "luck", "difficulty": 3 },
+      "success": {
+        "text": [
+          { "es": "Nadie te molesta. Hacía tiempo que no descansabas así." },
+          { "es": "El suelo estuvo duro, pero pudiste descansar sin contratiempos." }
+        ],
+        "health": 35,
+        "sanity": 1
+      },
+      "failure": {
+        "text": [
+          { "es": "Te despierta algo que te está mordiendo la pierna." },
+          { "es": "El suelo estaba demasiado duro y hacía demasiado frío" }
+        ],
+        "health": -15
+      }
+    }
+  ]
+}

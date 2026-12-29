@@ -1,0 +1,84 @@
+{
+  "id": "dark_draft",
+  "sprite": "lantern",
+  "min_floor": 1,
+  "text": {
+    "es": "Una corriente helada recorre el pasadizo y tu luz tiembla.",
+    "en": "An icy draft sweeps through the passage and your light flickers."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": {
+          "es": "El frío te cala hasta los huesos antes de que amaine.",
+          "en": "The cold seeps into your bones before the wind dies down."
+        },
+        "health": -5
+      }
+    },
+    {
+      "id": "shield_flame",
+      "label": {
+        "es": "Proteger la llama",
+        "en": "Shield the flame"
+      },
+      "roll": { "stat": "agility", "difficulty": 6 },
+      "success": {
+        "text": {
+          "es": "La cubres con las manos hasta que pasa el viento.",
+          "en": "You cup your hands around it until the wind passes."
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "La llama aguanta, pero el frío te muerde las manos.",
+          "en": "The flame holds, but the cold bites your hands."
+        },
+        "health": -5
+      }
+    },
+    {
+      "id": "find_source",
+      "label": {
+        "es": "Buscar de dónde viene",
+        "en": "Look for its source"
+      },
+      "roll": { "stat": "intelligence", "difficulty": 7 },
+      "success": {
+        "text": {
+          "es": "Sale de una grieta. Alguien escondió ahí sus ahorros.",
+          "en": "It comes from a crack. Someone hid their savings in there."
+        },
+        "gold": 10
+      },
+      "failure": {
+        "text": {
+          "es": "No encuentras nada, y el frío se te mete en el cuerpo.",
+          "en": "You find nothing, and the cold creeps into your body."
+        },
+        "health": -5
+      }
+    },
+    {
+      "id": "use_fire",
+      "label": {
+        "es": "Usar otro fuego ({item})",
+        "en": "Use another flame ({item})"
+      },
+      "requires": { "tag": "fire" },
+      "result": {
+        "text": {
+          "es": "Avivas tu luz con ella y el frío retrocede.",
+          "en": "You feed your light with it and the cold retreats."
+        },
+        "light": 1,
+        "lose_item_chance": 0.2
+      }
+    }
+  ]
+}

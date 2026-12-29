@@ -1,0 +1,16 @@
+{
+  "id": "silver_necklace",
+  "sprite": "silver_necklace",
+  "name": {
+    "es": "collar de plata",
+    "en": "silver necklace"
+  },
+  "description": {
+    "es": "Fino, frío y demasiado bonito para este lugar.",
+    "en": "Thin, cold and far too pretty for this place."
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "necklace",
+  "effects": { "roll_bonus": { "charisma": 1 } }
+}

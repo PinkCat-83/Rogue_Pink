@@ -1,0 +1,45 @@
+{
+  "id": "heavy_book",
+  "sprite": "heavy_book",
+  "name": {
+    "es": "libro pesado"
+  },
+  "description": {
+    "es": "Un libro muy pesado, mucho más de lo que aparenta."
+  },
+  "tier": 2,
+  "tags": ["book"],
+  "bonus": 1,
+  "usable": [
+    {
+      "chance": 15,
+      "text": {
+        "es": "La lectura del libro te llena de ideas interesantes."
+      },
+      "intelligence": [1, 1]
+    },
+    {
+      "chance": 15,
+      "text": {
+        "es": "El libro tenía horribles verdades sobre el mundo que te hacen cuestionar tu propia existencia."
+      },
+      "sanity": [-1, -1]
+    },
+    {
+      "chance": 15,
+      "text": {
+        "es": "El libro contenía una historia muy interesante sobre un gato y sus crías en un futuro distópico con máquinas de vapor, lo que te ha hecho relajarte considerablemente."
+      },
+      "sanity": [1, 1]
+    },
+    {
+      "chance": 55,
+      "text": [
+        { "es": "El libro se hace añicos en tus manos, ha llegado su hora." },
+        { "es": "El libro sólo conteía garabatos infantiles." },
+        { "es": "El libro tenía sólo recetas de cocina." }
+      ]
+    }
+  ],
+  "effects": { "inventory_slots": -1 }
+}

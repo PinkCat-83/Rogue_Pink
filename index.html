@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rogue Pink</title>
+<meta name="claude:search" content="Rogue Pink, a pixel art roguelike in the making. From a title screen, the player starts a new game, shares out stat points, picks two traits, walks a new random dungeon through fog and settles events, such as a zombie attack, with choices and hidden die rolls. The adventure can be read and saved as a story. Health, sanity, food and inventory are tracked. Spanish and English. Has background music. Black background, white walls, green floor, pink accents.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="title">
+  <canvas id="title-picture" aria-hidden="true"></canvas>
+  <div class="title-menu">
+    <h1 data-i18n="game.title">Rogue Pink</h1>
+    <p id="title-status" role="status">Cargando…</p>
+    <button type="button" id="continue" class="primary" data-i18n="title.continue" hidden></button>
+    <button type="button" id="new-game" class="primary" data-i18n="title.new_game"></button>
+    <select class="language" data-i18n-label="app.language"></select>
+    <div class="sound">
+      <button type="button" class="icon music-toggle" data-i18n-label="app.music"><svg viewBox="0 0 16 16"><path d="M1 5h3l4-4v14l-4-4H1z"/><path class="when-on" d="M10 5h2v6h-2zM13 3h2v10h-2z"/><path class="when-off" d="M10 5l1-1 5 7-1 1zM15 4l1 1-5 7-1-1z"/></svg></button>
+      <input type="range" class="volume" min="0" max="100" step="5" data-i18n-label="app.volume">
+    </div>
+    <label class="check"><input id="show-risk" type="checkbox" checked><span data-i18n="title.show_risk"></span></label>
+    <div class="credits">
+      <p data-i18n="credits.game"></p>
+      <p><a href="https://retroindiejosh.itch.io" target="_blank" rel="noopener" data-i18n="credits.music"></a></p>
+      <p class="license"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" data-i18n="credits.music_license"></a></p>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="stage">
+    <div id="resources" role="group" data-i18n-label="sheet.resources"></div>
+    <canvas id="map" role="img" tabindex="-1" data-i18n-label="map.canvas"></canvas>
+    <p id="message" aria-live="off">Cargando…</p>
+    <div class="player dev-only">
+      <input id="progress" type="range" min="1" max="1" value="1" data-i18n-label="player.progress">
+      <div class="buttons">
+        <button type="button" id="to-start" class="icon" data-i18n-label="player.start"><svg viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg></button>
+        <button type="button" id="back" class="icon" data-i18n-label="player.back"><svg viewBox="0 0 16 16"><path d="M12 2v12L3 8z"/></svg></button>
+        <button type="button" id="play"><svg viewBox="0 0 16 16"><path class="when-paused" d="M4 2v12l10-6z"/><path class="when-playing" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><span id="play-label"></span></button>
+        <button type="button" id="forward" class="icon" data-i18n-label="player.forward"><svg viewBox="0 0 16 16"><path d="M4 2v12l9-6z"/></svg></button>
+        <button type="button" id="to-end" class="icon" data-i18n-label="player.end"><svg viewBox="0 0 16 16"><path d="M12 2h2v12h-2zM2 2v12l9-6z"/></svg></button>
+        <span id="counter"></span>
+        <select id="speed" data-i18n-label="player.speed">
+          <option value="slow" data-i18n="speed.slow"></option>
+          <option value="normal" data-i18n="speed.normal" selected></option>
+          <option value="fast" data-i18n="speed.fast"></option>
+        </select>
+        <button type="button" id="explore" data-i18n="explore.enter"></button>
+      </div>
+    </div>
+    <div class="explorer">
+      <button type="button" id="leave" data-i18n="title.back" data-i18n-dev="explore.leave"></button>
+    </div>
+  </section>
+
+  <aside>
+    <header>
+      <h1 data-i18n="game.title" data-i18n-dev="app.title">Rogue Pink</h1>
+      <select class="language" data-i18n-label="app.language"></select>
+    </header>
+    <div class="sound">
+      <button type="button" class="icon music-toggle" data-i18n-label="app.music"><svg viewBox="0 0 16 16"><path d="M1 5h3l4-4v14l-4-4H1z"/><path class="when-on" d="M10 5h2v6h-2zM13 3h2v10h-2z"/><path class="when-off" d="M10 5l1-1 5 7-1 1zM15 4l1 1-5 7-1-1z"/></svg></button>
+      <input type="range" class="volume" min="0" max="100" step="5" data-i18n-label="app.volume">
+    </div>
+
+    <button type="button" id="new-map" class="primary dev-only" data-i18n="map.new"></button>
+    <form id="seed-form" class="dev-only">
+      <label for="seed" data-i18n="seed.label"></label>
+      <input id="seed" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+      <button type="submit" data-i18n="seed.load"></button>
+    </form>
+
+    <div id="character" class="sheet">
+      <div id="sheet"></div>
+      <button type="button" id="open-story" class="primary" data-i18n="story.open"></button>
+      <button type="button" id="new-character" data-i18n="title.new_game" data-i18n-dev="sheet.new_character"></button>
+    </div>
+
+    <section class="generator dev-only">
+      <h2 data-i18n="phase.title"></h2>
+      <ol id="phases"></ol>
+    </section>
+
+    <section class="generator dev-only">
+      <h2 data-i18n="legend.title"></h2>
+      <ul class="legend">
+        <li><canvas data-sprite="start"></canvas><span data-i18n="legend.start"></span></li>
+        <li><canvas data-sprite="exit"></canvas><span data-i18n="legend.exit"></span></li>
+        <li><canvas data-sprite="event"></canvas><span data-i18n="legend.event"></span><b id="count-event"></b></li>
+        <li><canvas data-sprite="obstacle"></canvas><span data-i18n="legend.obstacle"></span><b id="count-obstacle"></b></li>
+        <li><i class="room-icon"></i><span data-i18n="legend.room"></span><b id="count-room"></b></li>
+      </ul>
+      <label class="check"><input id="show-path" type="checkbox"><span data-i18n="legend.path"></span></label>
+    </section>
+
+    <details id="settings" class="generator dev-only">
+      <summary id="settings-title"></summary>
+      <form id="settings-form" novalidate>
+        <p id="errors" role="alert" hidden></p>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="submit" class="primary" data-i18n="settings.apply"></button>
+          <button type="button" id="reset" data-i18n="settings.reset"></button>
+          <button type="button" id="copy" data-i18n="settings.copy"></button>
+        </div>
+      </form>
+    </details>
+  </aside>
+</main>
+
+<dialog id="creator" aria-labelledby="creator-title">
+  <header>
+    <h2 id="creator-title" data-i18n="creator.title" tabindex="-1" autofocus></h2>
+    <span data-part="page-number"></span>
+  </header>
+  <div class="creator-pages" data-part="pages">
+    <div class="creator-page creator-columns">
+      <div class="creator-person">
+        <section>
+          <h3><label for="creator-name" data-i18n="creator.name"></label></h3>
+          <p id="creator-name-hint" data-i18n="creator.name_use"></p>
+          <input type="text" id="creator-name" data-part="name" autocomplete="off" spellcheck="false" aria-describedby="creator-name-hint">
+        </section>
+        <section>
+          <h3 id="creator-gender" data-i18n="creator.gender"></h3>
+          <p data-part="gender-hint" aria-live="polite"></p>
+          <div data-part="genders" class="creator-genders" role="radiogroup" aria-labelledby="creator-gender"></div>
+        </section>
+      </div>
+      <section>
+        <h3 data-i18n="sheet.stats"></h3>
+        <p data-part="points" aria-live="polite"></p>
+        <ul data-part="stats" class="creator-stats"></ul>
+      </section>
+    </div>
+    <section class="creator-page">
+      <h3 data-i18n="sheet.traits"></h3>
+      <p data-part="traits-left" aria-live="polite"></p>
+      <ul data-part="traits" class="creator-traits"></ul>
+    </section>
+  </div>
+  <p data-part="missing" class="creator-missing"></p>
+  <div class="dialog-actions">
+    <button type="button" data-part="cancel" data-i18n="creator.cancel"></button>
+    <button type="button" data-part="back" data-i18n="creator.back"></button>
+    <button type="button" data-part="random" data-i18n="creator.random"></button>
+    <button type="button" data-part="next" class="primary" data-i18n="creator.next"></button>
+    <button type="button" data-part="accept" class="primary" data-i18n="creator.accept"></button>
+  </div>
+</dialog>
+<dialog id="scene"></dialog>
+<dialog id="story"></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

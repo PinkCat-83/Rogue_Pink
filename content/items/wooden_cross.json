@@ -1,0 +1,16 @@
+{
+  "id": "wooden_cross",
+  "sprite": "wooden_cross",
+  "name": {
+    "es": "cruz de madera",
+    "en": "wooden cross"
+  },
+  "description": {
+    "es": "Dos ramas atadas con mucha fe.",
+    "en": "Two branches tied together with a lot of faith."
+  },
+  "tier": 2,
+  "tags": ["holy"],
+  "bonus": 2,
+  "max_uses": 4
+}

@@ -1,0 +1,99 @@
+{
+  "id": "rotten_skeleton_floor",
+  "sprite": "rotten_skeleton_floor",
+  "min_floor": 1,
+  "text": [{ "es": "Cada uno de tus pasos resuena dos veces. Una es la suela de tus zapatos, otra el eco.\n\nSigues caminando y, en una de las paredes del pasillo, encuentras un esqueleto podrido, carcomido por los años, pero aún eres capaz de distinguir su figura.\n\nEstá sentado sobre una alfombra de cuero, raída por los años. Su mano derecha se aferra fuertemente a algo, pero no eres capaz de ver qué es desde ahí.", "en": "Each of your steps sounds twice. One is the sole of your shoe, the other is the echo.\n\nYou keep walking and, against one of the walls of the corridor, you find a rotten skeleton. The years have eaten away at it, but you can still make out its shape.\n\nIt is sitting on a leather rug, worn thin by time. Its right hand is clutching something tightly, but you cannot see what it is from there." }, { "es": "De lejos no lo podías ver claro, pero ahora es evidente que acabas de tropezarte con lo que otrora fuera otro aventurero.\n\nSus restos están sentados sobre una alfombra de cuero, raída por los años. Su mano derecha se aferra fuertemente a algo, pero no eres capaz de ver qué es desde ahí.", "en": "You could not see it clearly from afar, but now it is obvious that you have just stumbled upon what was once another adventurer.\n\nThe remains are sitting on a leather rug, worn thin by time. The right hand is clutching something tightly, but you cannot see what it is from there." }],
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": [
+          { "es": "Decides evitar molestar al desdichado", "en": "You decide not to disturb the poor wretch." },
+          { "es": "Bajo otras circunstancias decidirías interrumpir su descanso, pero no hoy.", "en": "Under other circumstances you would interrupt their rest, but not today." }
+        ]
+      }
+    },
+    {
+      "id": "option_1",
+      "label": { "es": "Rezar", "en": "Pray" },
+      "requires": { "tag": "holy" },
+      "roll": { "stat": "charisma", "difficulty": 2 },
+      "success": {
+        "text": [
+          { "es": "Tus plegarias han sido escuchadas.", "en": "Your prayers have been heard." },
+          { "es": "¿Ha sonreído de alivio el esqueleto?", "en": "Did the skeleton just smile with relief?" }
+        ],
+        "health": [20, 20],
+        "sanity": [1, 1],
+        "lose_item_chance": 0.5
+      },
+      "failure": {
+        "text": [
+          { "es": "Tus plegarias caen en saco roto y te desmoralizas pensando que no hay nadie velando por ti.", "en": "Your prayers fall on deaf ears, and you lose heart at the thought that nobody is watching over you." },
+          { "es": "Nadie escucha tus susurros aquí.", "en": "Nobody hears your whispers here." }
+        ],
+        "sanity": [-1, -1],
+        "lose_item_chance": 1
+      }
+    },
+    {
+      "id": "option_2",
+      "label": {
+        "es": "Abrir la mano",
+        "en": "Open the hand"
+      },
+      "roll": { "stat": "strength", "difficulty": 2 },
+      "success": {
+        "text": [
+          { "es": "Con una mano aguantas lo que antaño fuera su brazo y, con la otra, arrancas lo que con tanto ahínco guardaba para sí.", "en": "With one hand you hold down what was once an arm and, with the other, you tear away what it guarded so fiercely." },
+          { "es": "A veces, vale más fuerza que maña.", "en": "Sometimes, brawn beats brains." }
+        ],
+        "gold": [10, 15],
+        "loot": "p1_gold_or_random_potion"
+      },
+      "failure": {
+        "text": [
+          { "es": "Intentas tirar de los dedos, pero están muy duros. No consigues abrirla y desistes.", "en": "You try to pull the fingers back, but they are too stiff. You cannot open the hand, so you give up." }
+        ]
+      }
+    },
+    {
+      "id": "option_3",
+      "label": {
+        "es": "Usar tu {item} para forzar la mano",
+        "en": "Use your {item} to force the hand open"
+      },
+      "requires": { "tag": "tool" },
+      "result": {
+        "text": {
+          "es": "Un pie sobre el brazo y tu {item} entre los dedos y de un solo tirón consigues el tesoro.",
+          "en": "One foot on the arm, your {item} between the fingers and, with a single tug, the treasure is yours."
+        },
+        "gain_item": ["health_potion"],
+        "lose_item_chance": 0.1
+      }
+    },
+    {
+      "id": "option_4",
+      "label": {
+        "es": "Rebuscar alrededor",
+        "en": "Search around"
+      },
+      "roll": { "stat": "luck", "difficulty": 2 },
+      "success": {
+        "text": [
+          { "es": "¡Comida!", "en": "Food!" },
+          { "es": "Justo detrás del esqueleto encuentras algo de comida.", "en": "Right behind the skeleton, you find some food." }
+        ],
+        "gain_item": ["bitten_green_apple", "dried_meat"]
+      },
+      "failure": {
+        "text": { "es": "Por más que buscas y descolocas los huesos, no encuentras nada.", "en": "No matter how much you search and scatter the bones, you find nothing." }
+      }
+    }
+  ]
+}

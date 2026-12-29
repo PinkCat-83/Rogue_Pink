@@ -1,0 +1,44 @@
+AUTORÍA DE LAS IMÁGENES
+Comprobado el 26/12/2026 comparando los píxeles de cada archivo.
+
+CREADAS POR CLAUDE (17)
+Siguen exactamente igual que cuando se crearon.
+
+  altar.png               altar
+  camp.png                hoguera / campamento
+  chest.png               cofre
+  dog.png                 perro
+  event.png               interrogación de los eventos en el mapa
+  exit.png                salida
+  fountain.png            fuente
+  lantern.png             farol
+  merchant.png            mercader
+  mirror.png              espejo
+  obstacle.png            obstáculo (rocas)
+  pit.png                 foso
+  skeleton.png            esqueleto
+  spikes.png              pinchos
+  start.png               personaje (casilla de inicio)
+  tombstone.png           lápida del final de la partida
+  zombie.png              zombi
+
+CREADAS POR ADOCENTE (15)
+
+  bone_bracelet.png
+  Broken_Stairs.png
+  copper_ring.png
+  crowbar.png
+  dried_meat.png
+  hatchet.png
+  health_potion.png
+  holy_water.png
+  knife.png
+  rope.png
+  silver_necklace.png
+  skeleton_bet.png
+  tarnished_diadem.png
+  torch.png
+  wooden_cross.png
+
+NOTA
+  Broken_Stairs.png es un retoque de Adocente sobre exit.png, de Claude.
