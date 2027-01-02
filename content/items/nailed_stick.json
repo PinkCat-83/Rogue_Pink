@@ -1,0 +1,11 @@
+{
+  "id": "nailed_stick",
+  "sprite": "nailed_stick",
+  "name": {
+    "es": "palo con clavos"
+  },
+  "tier": 2,
+  "tags": ["blunt"],
+  "bonus": 4,
+  "max_uses": 6
+}

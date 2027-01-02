@@ -1,0 +1,10 @@
+{
+  "id": "roast_chicken",
+  "sprite": "roast_chicken",
+  "name": {
+    "es": "pollo asado"
+  },
+  "tier": 3,
+  "tags": ["food"],
+  "usable": { "food": [55, 60] }
+}

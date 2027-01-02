@@ -1,0 +1,15 @@
+{
+  "id": "water_potion",
+  "sprite": "water_potion",
+  "name": {
+    "es": "botella de agua",
+    "en": "water bottle"
+  },
+  "description": {
+    "es": "Cristalina, limpia y refrescante.",
+    "en": "Crystal clear, clean and refreshing."
+  },
+  "tier": 3,
+  "tags": ["potion"],
+  "usable": { "health": [15, 20], "sanity": [1, 2] }
+}

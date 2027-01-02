@@ -23,6 +23,7 @@
     },
     {
       "id": "stare",
+      "attribute_option": true,
       "label": {
         "es": "Sostenerle la mirada",
         "en": "Hold its gaze"
@@ -45,6 +46,7 @@
     },
     {
       "id": "flirt",
+      "attribute_option": true,
       "label": {
         "es": "Coquetear con tu reflejo",
         "en": "Flirt with your reflection"
@@ -68,6 +70,7 @@
     },
     {
       "id": "smash",
+      "attribute_option": true,
       "label": {
         "es": "Romperlo",
         "en": "Smash it"

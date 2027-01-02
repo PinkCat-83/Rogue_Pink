@@ -12,12 +12,14 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+/* On a touch screen, a double tap does not zoom in. */
+html { touch-action: manipulation; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Atkinson Hyperlegible", system-ui, sans-serif; }
 body:not(.ready) aside, body:not(.ready) .player, body:not(.ready) .explorer { visibility: hidden; }
 body:not(.ready) .title-menu > :not(h1, p) { visibility: hidden; }
 
 /* The player never sees the generator: only the title screen and the map being explored. */
-body:not(.dev) .dev-only { display: none !important; }
+body:not(.dev) .dev-only, body.dev .player-only { display: none !important; }
 body:not(.dev):not(.exploring) main { display: none; }
 body.dev #title, body.exploring #title { display: none; }
 #title { position: relative; min-height: 100%; display: grid; justify-items: center; overflow: hidden; }
@@ -38,7 +40,7 @@ body.dev #title, body.exploring #title { display: none; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: minmax(0, 1fr); height: 100%; }
 .stage { display: flex; flex-direction: column; gap: 10px; padding: 16px; height: 100%; }
-#map { flex: 1; width: 100%; min-height: 0; display: block; touch-action: manipulation; }
+#map { flex: 1; width: 100%; min-height: 0; display: block; }
 #message { margin: 0; text-align: center; min-height: 1.45em; }
 
 button, select, input { font: inherit; color: inherit; }
@@ -60,7 +62,7 @@ button svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
 #explore { margin-left: 14px; }
 #map:focus-visible { outline: none; }
 body.exploring .player, body:not(.exploring) .explorer { display: none; }
-.explorer { display: flex; align-items: center; justify-content: center; }
+.explorer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 #counter { min-width: 84px; text-align: center; font-variant-numeric: tabular-nums; color: var(--soft); }
 
 aside { background: var(--panel); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
@@ -121,6 +123,7 @@ body:not(.exploring) #resources, body:not(.exploring) .sheet, body.exploring .ge
 .sheet, #sheet { display: grid; gap: 20px; }
 #sheet ul { display: grid; gap: 2px; }
 #sheet li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+.at-limit { margin-right: 10px; padding: 1px 8px; background: var(--pink); color: #000; font-size: 13px; }
 .item-name { display: flex; align-items: center; gap: 8px; }
 #sheet .empty, #sheet .empty b { color: #a3939d; font-weight: 400; }
 
@@ -136,7 +139,8 @@ button.has-tooltip, #sheet .usable { cursor: pointer; }
   position: fixed; inset: auto; margin: 0; max-width: min(300px, calc(100vw - 12px)); padding: 10px 14px;
   border: 2px solid #fff; background: #000; color: var(--ink); pointer-events: none;
 }
-#tooltip .icon-picture { margin-bottom: 6px; }
+#tooltip .tooltip-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+#tooltip .tooltip-category { margin-left: auto; text-align: right; font-size: 13px; color: var(--soft); }
 #tooltip p { margin: 2px 0 0; color: var(--soft); }
 #tooltip ul { margin-top: 6px; }
 #tooltip .tooltip-action { margin-top: 6px; color: var(--pink); }
@@ -146,14 +150,16 @@ dialog {
   border: 4px solid #fff; background: var(--panel); color: var(--ink); padding: 24px;
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.7); }
-/* Ignores clicks at first, so a double tap while walking cannot choose. */
-#scene[open] { animation: appear 0.35s; }
+/* New choices ignore clicks at first, so a double click cannot choose one that has just appeared. */
+.scene-choices button { animation: appear 0.35s; }
 @keyframes appear { 0%, 99% { pointer-events: none; } }
 /* Its width and the size and place of its picture are set in js/ui/sprites.js. */
+#scene:not(.in-sides) :is(.scene-place, .scene-side) { display: contents; }
 #scene { --picture-gap: 16px; max-width: calc(100vw - 24px); overflow-x: hidden; }
 .scene-picture { display: block; margin: 0 auto 16px; }
 .scene-missing { margin: -8px 0 16px; text-align: center; color: var(--pink); overflow-wrap: anywhere; }
 .scene-text { font-size: 19px; text-align: center; white-space: pre-line; margin: 0 0 18px; text-wrap: balance; outline: none; }
+.scene-items { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
 .scene-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 18px; }
 .scene-notes li { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-weight: 700; background: #5a1420; }
 .icon-picture { display: block; flex: none; }
@@ -169,20 +175,25 @@ dialog::backdrop { background: rgb(0 0 0 / 0.7); }
 .scene-choices .use:disabled { border-left-color: var(--soft); }
 /* A character, to the right of the choices. */
 #scene.picture-beside[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--picture-gap); }
-.picture-beside > * { grid-column: 1 / -1; }
-.picture-beside .scene-choices { grid-area: 4 / 1; align-self: center; }
-.picture-beside .scene-picture { grid-area: 4 / 2; align-self: end; margin: 0; }
-/* A landscape or a character on a computer: the picture with the text under it, and the choices to their right. */
-#scene.in-columns { --picture-gap: 24px; }
-#scene.in-columns[open] {
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--choices-width);
-  grid-template-rows: auto auto auto 1fr; column-gap: var(--picture-gap);
+.picture-beside .scene-side > * { grid-column: 1 / -1; }
+.picture-beside .scene-choices { grid-area: 5 / 1; align-self: center; }
+.picture-beside .scene-picture { grid-area: 5 / 2; align-self: end; margin: 0; }
+/* On a computer: the picture, which never moves, and a black column that scrolls. */
+#scene.in-sides { padding: 0; overflow: hidden; background: #000; }
+#scene.in-sides[open] {
+  display: grid; grid-template-columns: var(--picture-width) minmax(0, 1fr); grid-template-rows: var(--scene-height);
 }
-.in-columns .scene-picture { grid-area: 1 / 1; }
-.in-columns .scene-missing { grid-area: 2 / 1; margin-top: 0; }
-.in-columns .scene-text { grid-area: 3 / 1; margin-bottom: 0; }
-.in-columns .scene-notes { grid-area: 4 / 1; align-self: start; margin: 18px 0 0; }
-.in-columns .scene-choices { grid-area: 1 / 2 / -1; align-self: center; }
+.in-sides .scene-place { display: grid; place-items: center; overflow: hidden; }
+.in-sides .scene-picture { margin: 0; }
+.in-sides .scene-side {
+  display: flex; flex-direction: column; overflow-y: auto; padding: 20px;
+  scrollbar-color: var(--pink) #000;
+}
+.in-sides .scene-side > * { flex: none; }
+.in-sides .scene-missing { margin-top: 0; }
+/* The text is at the top, the choices at the bottom and the items halfway. */
+.in-sides .scene-items { margin-top: auto; }
+.in-sides .scene-choices { margin-top: auto; }
 
 #story { width: min(760px, calc(100vw - 24px)); }
 #story h2 { font-size: 30px; }
@@ -223,6 +234,17 @@ h3 { font: 500 20px/1.2 var(--pixel); margin: 0; }
 .pips { display: flex; gap: 3px; }
 .pips i { width: 9px; height: 16px; background: var(--field); }
 .pips .full { background: var(--pink); }
+.creator-look { grid-column: 1 / -1; }
+.creator-look > div { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px 32px; margin-top: 4px; }
+.creator-look canvas { justify-self: center; max-width: 100%; image-rendering: pixelated; }
+/* The preview is first in the page, for the phone, and to the right on a computer. */
+.creator-colors { order: -1; }
+.creator-colors label { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 8px; cursor: pointer; }
+/* The colors are painted along the slider, and its thumb has the chosen one: see js/ui/character-creator.js. */
+.creator-colors input { --thumb: 20px; appearance: none; width: 100%; height: 40px; margin: 0; background: var(--palette) center / 100% 16px no-repeat; }
+.creator-colors input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 32px; border: 3px solid #fff; border-radius: 0; outline: 2px solid #000; background: var(--color); }
+.creator-colors input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: 32px; border: 3px solid #fff; border-radius: 0; outline: 2px solid #000; background: var(--color); }
+.creator-colors input::-moz-range-track { background: none; }
 .creator-page .creator-traits { grid-template-columns: 1fr 1fr; }
 .creator-traits label { height: 100%; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; background: var(--field); cursor: pointer; }
 .creator-traits label:has(:disabled) { cursor: default; background: #1e171b; color: #a3939d; }
@@ -238,7 +260,9 @@ h3 { font: 500 20px/1.2 var(--pixel); margin: 0; }
   main { display: block; height: auto; }
   .stage { height: 82vh; height: 82svh; }
   aside { overflow: visible; }
-  .creator-columns, .creator-page .creator-traits { grid-template-columns: 1fr; }
+  .creator-columns, .creator-look > div, .creator-page .creator-traits { grid-template-columns: 1fr; }
+  .creator-colors { order: 0; }
+  .creator-colors input { height: 44px; }
   /* On a phone, character creation fills the screen, with its buttons within reach of the thumb. */
   #creator { width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 16px; }
   #creator > .creator-pages { flex: 1 1 0; align-content: start; }

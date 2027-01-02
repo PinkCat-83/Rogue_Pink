@@ -1,0 +1,11 @@
+{
+  "id": "bone_ring",
+  "sprite": "bone_ring",
+  "name": {
+    "es": "anillo de hueso"
+  },
+  "tier": 1,
+  "tags": ["jewel", "cursed"],
+  "slot": "ring",
+  "effects": { "random_roll_bonus": { "amount": 1, "other_amount": -1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

@@ -21,6 +21,7 @@
     },
     {
       "id": "eat_stew",
+      "attribute_option": true,
       "label": {
         "es": "Comerte el guiso"
       },
@@ -44,6 +45,7 @@
     },
     {
       "id": "search_bags",
+      "attribute_option": true,
       "label": {
         "es": "Registrar el petate"
       },

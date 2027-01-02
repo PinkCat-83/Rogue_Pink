@@ -1,35 +1,38 @@
 // Connects the generator (js/core) with the page (js/ui).
 
 import { generateFloor, PHASES } from "./core/map-generator.js";
-import { Character } from "./core/character.js";
+import { Character, toNote } from "./core/character.js";
 import {
-  canHappen, drawOrder, NO_ICON, offerOptions, pickEvent, pickEventItem, resolveOption, returnEvent,
-  shuffleOffers, validateEvent, validateLoot, validateTiers,
+  canHappen, drawOrder, NO_ICON, pickEvent, returnEvent, validateChains, validateEvent, validateKeys,
+  validateLoot, validateRandomBonuses, validateTiers,
 } from "./core/events.js";
 import { Exploration } from "./core/exploration.js";
 import { DIRECTIONS } from "./core/grid.js";
-import { isUseful, useItem, validateUsable } from "./core/item-use.js";
+import { isUseful, validateUsable } from "./core/item-use.js";
 import { validateFloorConfig } from "./core/floor-config.js";
 import { Journal } from "./core/journal.js";
 import { Rng } from "./core/rng.js";
+import { packGame, unpackGame } from "./core/saved-game.js";
 import { CharacterCreator } from "./ui/character-creator.js";
 import { renderResources, renderSheet } from "./ui/character-sheet.js";
 import {
-  eventText, optionLabel, outcomeText, pickEventText, pickLabel, pickOutcomeText,
-} from "./ui/event-texts.js";
+  CHARACTER, drawCharacter, FIRST_VIEW, paintCharacter, PLAYER_CHARACTER, viewSprites,
+} from "./ui/character-views.js";
+import { preventDoubleClick } from "./ui/double-click.js";
+import { applyItem, leaveExtraItems, playEvents } from "./ui/event-player.js";
+import { forgetStoredGame, readStoredGame, storeGame } from "./ui/game-storage.js";
 import {
   addContentTexts, addInterfaceTexts, LANGUAGES, setLanguage, t, translatePage,
 } from "./ui/i18n.js";
-import {
-  amountText, hasUseText, itemDetails, itemName, pickUseText, usableText, useText,
-} from "./ui/item-texts.js";
+import { itemName } from "./ui/item-texts.js";
 import { MapView } from "./ui/map-view.js";
 import { DEFAULT_VOLUME, Music } from "./ui/music.js";
 import { SceneDialog } from "./ui/scene-dialog.js";
 import { SettingsPanel } from "./ui/settings-panel.js";
-import { drawSprite, GAME_SPRITES, loadSprites } from "./ui/sprites.js";
+import { DEFAULT_EVENT_SPRITE, drawSprite, GAME_SPRITES, loadSprites } from "./ui/sprites.js";
 import { StoryDialog } from "./ui/story-dialog.js";
 import { writeStory } from "./ui/story.js";
+import { tileImages, tilesOfFloor } from "./ui/tiles.js";
 import { TitleScreen } from "./ui/title-screen.js";
 
 const STEPS_PER_SECOND = { slow: 4, normal: 12, fast: 40 };
@@ -76,6 +79,8 @@ let playMode = false;
 let isExploring = false;
 // Kept when leaving play mode, so the player can come back to the same point.
 let character = null;
+// Colors chosen for the character: { eyes, face, clothes, details }.
+let colors = null;
 let exploration = null;
 let journal = null;
 let rng = null;
@@ -135,12 +140,18 @@ function buildFloor(seed) {
     return false;
   }
   stopExploring();
-  floor = next;
-  $("seed").value = seed;
-  $("progress").max = floor.steps.length;
-  view.setFloor(floor);
+  // With its settings, a saved game can make the same floor again.
+  showFloor({ ...next, config });
   save();
   return true;
+}
+
+function showFloor(next) {
+  floor = next;
+  $("seed").value = floor.seed;
+  $("progress").max = floor.steps.length;
+  view.tiles = tilesOfFloor(data.floorTiles, config.floor);
+  view.setFloor(floor);
 }
 
 // Makes a floor and plays how it was generated.
@@ -222,22 +233,29 @@ async function play() {
   startExploring();
 }
 
-// What the journal keeps of an item.
-const toNote = ({ id, variation }) => ({ id, variation });
-
 // Opens the creation screen. Returns false, changing nothing, if it is cancelled.
 async function createCharacter() {
   setPlaying(false);
   music.play("title");
-  const creation = await creator.open();
-  if (!creation) return false;
+  const accepted = await creator.open();
+  return accepted !== null && beginAdventure(accepted);
+}
+
+const baseLightRadius = () => data.exploration.darkness_by_distance.length - 1;
+
+// Starts from the beginning with a character, as the creation screen gives it. Returns whether
+// there is a floor for it.
+function beginAdventure(accepted) {
+  // The colors are only for the map: neither the rules nor the story know about them.
+  const { colors: chosenColors, ...creation } = accepted;
   // Players get a new map for every game; developers go on with the one they are looking at.
   if (!isDevMode || config.floor !== baseConfig.floor) {
     setFloorNumber(baseConfig.floor);
     if (!buildFloor(randomSeed())) return false;
   }
-  const baseLightRadius = data.exploration.darkness_by_distance.length - 1;
-  character = new Character(data.character, data, creation, baseLightRadius);
+  colors = chosenColors;
+  paintCharacter(PLAYER_CHARACTER, data.characterColors.parts, colors);
+  character = new Character(data.character, data, creation, baseLightRadius());
   exploration = null;
   rng = new Rng(randomSeed());
   timesSeen = new Map();
@@ -245,7 +263,7 @@ async function createCharacter() {
   journal = new Journal(data.rules.journal_food_every);
   journal.add("created", {
     ...creation,
-    items: [...character.items, ...character.jewels].map(toNote),
+    items: character.belongings.map(toNote),
     resources: { health, sanity, food, gold },
   });
   return true;
@@ -272,6 +290,7 @@ function startExploring(zoomsIn = isDevMode) {
   renderCharacter();
   view.startExploring(exploration, !reducedMotion(), zoomsIn);
   showExploreMessage(helpMessage);
+  saveGame();
   focusMap();
 }
 
@@ -303,17 +322,84 @@ function leavePlayMode() {
 function showTitle() {
   music.play("title");
   $("title-status").textContent = "";
-  // The adventure is kept while the page is open, so leaving by mistake loses nothing.
-  $("continue").hidden = !character;
-  $(character ? "continue" : "new-game").focus();
+  $("continue").hidden = !hasGame();
+  $(hasGame() ? "continue" : "new-game").focus();
 }
 
 async function newGame() {
-  if (await createCharacter()) startExploring();
+  if (await canReplaceGame() && await createCharacter()) startExploring();
   else if (isExploring) {
     music.play("dungeon");
     focusMap();
   }
+}
+
+// A new game with everything at random, without going through the creation screens.
+async function quickStart() {
+  if (await canReplaceGame() && beginAdventure(creator.random())) startExploring();
+}
+
+// --- Saved game -----------------------------------------------------------
+
+// There is only one, in this browser. It is saved by itself after everything that happens, except
+// in the middle of an event, and it is gone when the character dies.
+
+// If the browser does not allow saving, the adventure is still kept while the page is open.
+const hasGame = () => character !== null || readStoredGame() !== null;
+
+// Returns whether it could be saved. What is tried in developer mode is never saved.
+function saveGame() {
+  if (isDevMode || character.isDead) return false;
+  return storeGame(packGame({ character, colors, exploration, journal, rng, timesSeen }));
+}
+
+// Goes back to the saved game. If it cannot be read, nothing changes and it throws an error.
+function loadGame() {
+  const game = unpackGame(readStoredGame(), data, baseLightRadius(), (savedConfig, seed) => {
+    const saved = generateFloor(savedConfig, seed);
+    if (!saved) throw new Error("The floor of the saved game cannot be made again");
+    return { ...saved, config: savedConfig };
+  });
+  ({ character, exploration, journal, rng, timesSeen } = game);
+  colors = { ...data.characterColors.parts, ...game.colors };
+  paintCharacter(PLAYER_CHARACTER, data.characterColors.parts, colors);
+  // The next floors use the settings of now.
+  config = { ...baseConfig };
+  setFloorNumber(exploration.floor.config.floor);
+  showFloor(exploration.floor);
+}
+
+async function continueGame() {
+  try {
+    if (!character) loadGame();
+  } catch (error) {
+    console.error(error);
+    $("title-status").textContent = t("title.load_failed");
+    return;
+  }
+  startExploring();
+  // The page may have been closed before choosing what to leave, or an item may make less room now.
+  await leaveWhatDoesNotFit();
+  if (character.isDead) endAdventure("item");
+}
+
+// The button is only to be sure, because the game is always saved.
+function saveNow() {
+  // Stops any walk, so its next step does not hide the message.
+  walkNumber++;
+  showExploreMessage(saveGame() ? "explore.saved" : "explore.save_failed");
+  focusMap();
+}
+
+// Starting another game loses the saved one, so it has to be on purpose.
+async function canReplaceGame() {
+  if (isDevMode || !hasGame()) return true;
+  const choice = await scene.ask({
+    text: t("replace.text"),
+    choices: [{ label: t("replace.keep") }, { label: t("replace.new") }],
+  });
+  scene.close();
+  return choice === 1;
 }
 
 // `message` is the key of a text or a function that writes it.
@@ -331,41 +417,49 @@ function renderCharacter() {
     if (replaced) returnEvent(replaced, timesSeen);
     return pickPossibleEvent(place);
   });
-  // Death is silent from the very moment it happens, before it is told.
-  if (character.isDead) music.stop();
+  // Death is silent from the very moment it happens, before it is told, and closing the page
+  // then does not undo it.
+  if (character.isDead) {
+    music.stop();
+    if (!isDevMode) forgetStoredGame();
+  }
 }
 
 const canMove = () => isExploring && !view.isMoving && !document.querySelector("dialog[open]");
 
-const changeNotes = (changes) => changes.map(({ resource, amount }) => ({
-  text: amountText(resource, amount), good: amount > 0,
-}));
-
-// Uses an item, writes it down and tells it under the map. Returns { isSpent, hasText, scene }:
-// whether the item has its own text for this, and what a window has to show to tell it.
-function applyItem(item) {
-  const note = toNote(item);
-  const { result, changes, isSpent } = useItem(item, character, rng);
-  const textVariant = hasUseText(item.id, result) ? pickUseText(item.id, result, rng) : null;
-  journal.add("item_used", { item: note, result, textVariant, changes, isSpent });
-  renderCharacter();
-  view.draw();
-  const summary = () => t("explore.item_used", {
-    item: itemName(note),
-    changes: changes.map(({ resource, amount }) => amountText(resource, amount)).join(", ")
-      || t("explore.no_changes"),
-  });
-  showExploreMessage(summary);
-  const told = textVariant === null
-    ? { text: summary(), notes: [] }
-    : { text: useText(item.id, result, textVariant), notes: changeNotes(changes) };
-  return { isSpent, hasText: textVariant !== null, scene: { sprite: item.sprite, ...told } };
-}
+// What the events and the items act on, as js/ui/event-player.js needs it.
+const currentGame = () => ({
+  scene,
+  data,
+  character,
+  rng,
+  journal,
+  floorNumber: config.floor,
+  showsRisk: $("show-risk").checked,
+  onChange: renderCharacter,
+  onItemUsed: (summary) => {
+    view.draw();
+    showExploreMessage(summary);
+  },
+  onEventStarted: (event) => exploration.replaceEvent(event),
+  onEventRemoved: () => exploration.removeEvent(),
+});
 
 // On a phone, the message under the map is out of sight while looking at the inventory.
 function isMessageVisible() {
   const { top, bottom } = $("message").getBoundingClientRect();
   return top >= 0 && bottom <= innerHeight;
+}
+
+// Asks what to leave if there are more items than fit, out of an event, or if `unplacedItem`, which is what an
+// item has turned into, does not. It may end with the character dead.
+async function leaveWhatDoesNotFit(unplacedItem = null) {
+  if ((character.extraItems === 0 && !unplacedItem) || character.isDead) return;
+  const items = await leaveExtraItems(undefined, currentGame(), unplacedItem);
+  if (items.length > 0) journal.add("items_left", { items });
+  scene.close();
+  saveGame();
+  focusMap();
 }
 
 // Uses an item of the inventory. Nothing is spent if it would not help.
@@ -379,12 +473,15 @@ async function useCarriedItem(item) {
     showExploreMessage(() => t(key, { item: itemName(note) }));
     return;
   }
-  const used = applyItem(item);
+  const used = applyItem(item, currentGame());
+  // Otherwise, it is saved once the new item has a place, so that closing the page does not lose it.
+  if (!used.unplacedItem) saveGame();
   if (used.hasText || !isMessageVisible()) {
     await scene.ask({ ...used.scene, choices: [{ label: t("scene.continue") }] });
     scene.close();
   }
   focusMap();
+  await leaveWhatDoesNotFit(used.unplacedItem);
   if (character.isDead) endAdventure("item");
 }
 
@@ -413,6 +510,7 @@ async function walkTo({ x, y }) {
 // Takes one step and everything it brings. Returns what was found, as in
 // Exploration.move, or "death".
 function takeStep(name) {
+  view.turn(name);
   const from = exploration.position;
   const found = exploration.move(DIRECTIONS[name]);
   if (!found) return null;
@@ -435,8 +533,13 @@ function takeStep(name) {
     const event = exploration.eventAt(x, y);
     exploration.settleEvent(event);
     // A persistent event may be about an item that the character no longer has.
-    if (event && canHappen(event, character)) playEvent(event);
+    if (event && canHappen(event, character)) {
+      // It saves the game when it ends. Until then, the saved one is from before this step.
+      playEvent(event);
+      return found;
+    }
   }
+  saveGame();
   return found;
 }
 
@@ -461,146 +564,23 @@ async function offerDescent() {
   const event = pickPossibleEvent("floor_change");
   if (event && !(await playEvent(event))) return;
   scene.close();
-  // Every floor uses the same settings for now.
+  // Every floor uses the same settings for now, but it can have its own tiles.
   setFloorNumber(config.floor + 1);
   if (buildFloor(randomSeed())) startExploring(false);
 }
 
-// Details of the item that an option uses or, if its label names it, of the one of the event.
-function choiceDetails(usedItem, eventItem, label) {
-  if (usedItem) return itemDetails(usedItem);
-  return eventItem && label.includes(itemName(eventItem)) ? itemDetails(eventItem) : null;
-}
-
-// Shows an event, applies what the player chooses and tells what happened.
-// Returns whether the character survived.
+// Plays an event and the ones that it starts. Returns whether the character survived.
 async function playEvent(event) {
-  const offers = shuffleOffers(
-    offerOptions(event, config.floor, character, data.rules, rng), rng,
-  );
-  // Every text of the event can name this item.
-  const eventItem = pickEventItem(event, character, rng);
-  const itemNote = eventItem && toNote(eventItem);
-  // Only ids and numbers, which is what the journal keeps.
-  const listed = offers.map(({ option, item, risk }) => ({
-    id: option.id, item: item ? toNote(item) : itemNote, gold: option.requires?.gold, risk,
-    variant: pickLabel(event.id, option.id, rng),
-  }));
-  const textVariant = pickEventText(event.id, rng);
-  const chosen = await scene.ask({
-    sprite: event.sprite,
-    text: eventText(event.id, textVariant, itemNote),
-    choices: listed.map((offer, index) => ({
-      label: optionLabel(event.id, offer),
-      hint: offer.risk && $("show-risk").checked ? t(`risk.${offer.risk}`) : null,
-      details: choiceDetails(offers[index].item, eventItem, optionLabel(event.id, offer)),
-    })),
-  });
-  const { outcome, changes, lostItem, foundItem, hasRoom, removesEvent } =
-    resolveOption(offers[chosen], character, data.rules, rng, eventItem);
-  if (removesEvent) exploration.removeEvent();
-  const { id: optionId, item: namedItem } = listed[chosen];
-  const outcomeVariant = pickOutcomeText(event.id, optionId, outcome, rng);
-  const entry = journal.add("event", {
-    event: event.id, item: itemNote, textVariant, offers: listed, chosen, outcome, outcomeVariant, changes,
-    lostItem: lostItem && toNote(lostItem), foundItem,
-  });
-  renderCharacter();
-  const notes = changeNotes(changes);
-  if (lostItem) {
-    notes.push({ text: t("scene.lost_item", { item: itemName(lostItem) }), good: false });
-  }
-  if (foundItem) {
-    const details = itemDetails(character.makeItem(foundItem.id, foundItem.variation));
-    notes.push({
-      text: t("scene.found_item", { item: itemName(foundItem) }),
-      good: true,
-      sprite: details.sprite,
-      details,
-    });
-  }
-  await scene.ask({
-    sprite: event.sprite,
-    text: outcomeText(event.id, optionId, outcome, outcomeVariant, namedItem),
-    notes,
-    choices: [{ label: t("scene.continue") }],
-  });
-  if (character.isDead) {
-    endAdventure("event");
+  const death = await playEvents(event, currentGame());
+  if (death) {
+    endAdventure(death);
     return false;
   }
-  if (!hasRoom) {
-    entry.leftItems = await makeRoom(event.sprite, foundItem);
-    // One of the items used to make room may have been deadly.
-    if (character.isDead) {
-      endAdventure("item");
-      return false;
-    }
-  }
   scene.close();
+  saveGame();
   view.draw();
   focusMap();
   return true;
-}
-
-// Asks what to do when a found item does not fit: to leave something behind or to use an item,
-// which makes room if that spends it. Asks again until the found item has a place or is gone.
-// Returns the items left behind, as { id, variation }.
-async function makeRoom(sprite, foundItem) {
-  const newItem = character.makeItem(foundItem.id, foundItem.variation);
-  const leftItems = [];
-  while (!character.placeItem(newItem)) {
-    const { item, isUse } = await askForRoom(sprite, newItem);
-    if (isUse) {
-      const { isSpent, scene: told } = applyItem(item);
-      const isPlaced = item !== newItem && !character.isDead && character.placeItem(newItem);
-      if (isPlaced) {
-        told.notes.push({ text: t("scene.item_fits", { item: itemName(newItem) }), good: true });
-        renderCharacter();
-      }
-      await scene.ask({ ...told, choices: [{ label: t("scene.continue") }] });
-      if (isPlaced || character.isDead || (item === newItem && isSpent)) return leftItems;
-    } else {
-      leftItems.push(toNote(item));
-      if (item === newItem) return leftItems;
-      character.removeItem(item);
-    }
-  }
-  renderCharacter();
-  return leftItems;
-}
-
-// Returns { item, isUse }: the item that the player chooses and whether it is to use it.
-async function askForRoom(sprite, newItem) {
-  const carried = character.rivalsOf(newItem.id);
-  const hintOf = (item, ...others) =>
-    [item === newItem && t("scene.new_item"), ...others].filter(Boolean).join(" · ");
-  const uses = [newItem, ...carried].filter(({ usable }) => usable).map((item) => {
-    const isWorthIt = isUseful(item, character);
-    return {
-      item,
-      isUse: true,
-      className: "use",
-      label: t("scene.use_item", { item: itemName(item) }),
-      hint: hintOf(item, isWorthIt ? usableText(item) : t("scene.useless")),
-      details: itemDetails(item),
-      disabled: !isWorthIt,
-    };
-  });
-  const leaves = [newItem, ...carried].map((item) => ({
-    item,
-    isUse: false,
-    label: t("scene.leave_item", { item: itemName(item) }),
-    hint: hintOf(item),
-    details: itemDetails(item),
-  }));
-  if (uses.length > 0) {
-    uses[0].heading = t("scene.use_heading");
-    leaves[0].heading = t("scene.leave_heading");
-  }
-  const choices = [...uses, ...leaves];
-  const text = t(uses.length > 0 ? "scene.no_room_use" : "scene.no_room", { item: itemName(newItem) });
-  return choices[await scene.ask({ sprite, text, choices })];
 }
 
 function openStory() {
@@ -706,6 +686,9 @@ function buildLegendIcons() {
     canvas.width = canvas.height = 48;
     drawSprite(canvas.getContext("2d"), canvas.dataset.sprite, 0, 0, 48);
   }
+  const canvas = $("legend-character");
+  canvas.width = canvas.height = 48;
+  drawCharacter(canvas.getContext("2d"), CHARACTER, FIRST_VIEW, 0, 0, 48);
 }
 
 function changeLanguage(language) {
@@ -763,7 +746,9 @@ function bindControls() {
   });
   $("new-character").addEventListener("click", newGame);
   $("new-game").addEventListener("click", newGame);
-  $("continue").addEventListener("click", () => startExploring());
+  $("quick-start").addEventListener("click", quickStart);
+  $("continue").addEventListener("click", continueGame);
+  $("save-game").addEventListener("click", saveNow);
   $("leave").addEventListener("click", leavePlayMode);
   addEventListener("keydown", onKeyDown);
   view.lightsWay = touchLayout.matches;
@@ -843,12 +828,18 @@ async function loadJson(path) {
 
 // Loads everything that play mode needs. Items and events are one file each.
 async function loadGameData() {
-  const [exploration, rules, characterSettings, traits, loot, itemIndex, eventIndex] = await Promise.all([
-    "settings/exploration", "settings/rules", "settings/character", "traits", "loot", "items/index", "events/index",
+  const [
+    exploration, rules, characterSettings, characterColors, floorTiles, traits, loot, itemIndex, eventIndex,
+  ] = await Promise.all([
+    "settings/exploration", "settings/rules", "settings/character", "settings/character_colors",
+    "settings/floor_tiles", "traits", "loot", "items/index", "events/index",
   ].map((name) => loadJson(`content/${name}.json`)));
   const items = await Promise.all(itemIndex.map((id) => loadJson(`content/items/${id}.json`)));
   const { stats } = characterSettings;
-  const itemProblems = [...validateTiers(items, rules), ...validateUsable(items, stats), ...validateLoot(loot, stats, items)];
+  const itemProblems = [
+    ...validateTiers(items, rules), ...validateUsable(items, stats), ...validateRandomBonuses(items, stats),
+    ...validateKeys(items), ...validateLoot(loot, stats, items),
+  ];
   if (itemProblems.length > 0) throw new Error(itemProblems.join("; "));
   // The folder of an event tells where it happens.
   const events = await Promise.all(Object.entries(eventIndex).flatMap(([place, ids]) =>
@@ -857,7 +848,11 @@ async function loadGameData() {
     const problems = validateEvent(event, stats, { items, loot });
     if (problems.length > 0) throw new Error(`Event ${event.id}: ${problems.join("; ")}`);
   }
-  return { exploration, rules, character: characterSettings, traits, items, loot, events };
+  const chainProblems = validateChains(events);
+  if (chainProblems.length > 0) throw new Error(`Events: ${chainProblems.join("; ")}`);
+  return {
+    exploration, rules, character: characterSettings, characterColors, floorTiles, traits, items, loot, events,
+  };
 }
 
 // Opens the generator or the title screen, depending on the address.
@@ -881,6 +876,7 @@ function openMode() {
 }
 
 async function start() {
+  preventDoubleClick();
   const saved = loadSaved();
   const language = saved.language in LANGUAGES ? saved.language : "es";
   for (const select of languageSelects) {
@@ -908,10 +904,13 @@ async function start() {
   addContentTexts(data);
   const sprites = [...data.events, ...data.items].map(({ sprite }) => sprite).filter(Boolean);
   const icons = data.events.map(({ icon }) => icon).filter((icon) => icon && icon !== NO_ICON);
-  await loadSprites([...GAME_SPRITES, ...sprites, ...icons]);
+  await loadSprites([
+    ...GAME_SPRITES, ...viewSprites(CHARACTER), DEFAULT_EVENT_SPRITE,
+    ...sprites, ...icons, ...tileImages(data.floorTiles),
+  ]);
   await titleScreen.load();
   buildLegendIcons();
-  creator = new CharacterCreator($("creator"), data.character, data.traits);
+  creator = new CharacterCreator($("creator"), data.character, data.traits, data.characterColors);
 
   bindControls();
   document.body.classList.add("ready");

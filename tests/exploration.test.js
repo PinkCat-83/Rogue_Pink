@@ -1,12 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { Exploration } from "../js/core/exploration.js";
 import { DIRECTIONS, Grid } from "../js/core/grid.js";
 
-const settings = JSON.parse(
-  readFileSync(new URL("../content/settings/exploration.json", import.meta.url), "utf8"),
-);
+// Made up here, so changing how far the character sees does not break the tests.
+const settings = { darkness_by_distance: [0, 0, 0.75] };
 
 function corridor() {
   const grid = new Grid();
@@ -58,6 +56,28 @@ test("a persistent event can be removed, and nothing takes its place", () => {
   walk.removeEvent();
   assert.equal(walk.isFinished(2, 0), false);
   assert.equal(walk.move(DIRECTIONS.left), "nothing");
+});
+
+test("a persistent event that another one starts stays on the tile instead of it", () => {
+  const door = { id: "door", persistent_event: true };
+  const shop = { id: "shop", persistent_event: true };
+  for (const first of [door, { id: "stranger" }]) {
+    const walk = corridor();
+    walk.move(DIRECTIONS.right);
+    walk.settleEvent(first);
+    // One that is not persistent changes nothing.
+    walk.replaceEvent({ id: "fight" });
+    assert.equal(walk.eventAt(1, 0), first === door ? door : null);
+    walk.replaceEvent(shop);
+    assert.equal(walk.eventAt(1, 0), shop);
+    assert.equal(walk.isFinished(1, 0), false);
+    walk.removeEvent();
+    assert.equal(walk.isFinished(1, 0), true);
+    // Nothing can stay on the exit.
+    walk.move(DIRECTIONS.right);
+    walk.replaceEvent(shop);
+    assert.equal(walk.eventAt(2, 0), null);
+  }
 });
 
 test("rooms and corridors are told apart", () => {
@@ -146,6 +166,14 @@ test("a walk does not give away an event without an icon until it is found", () 
   walk.settleEvent(walk.eventAt(1, 0));
   walk.move(DIRECTIONS.left);
   assert.equal(walk.pathTo(2, 0).length, 4);
+});
+
+test("without light, a walk can still go to the tiles at the sides", () => {
+  const walk = room(["...", "#.."], { x: 0, y: 0 });
+  walk.discovered.clear();
+  walk.lightRadius = 0;
+  assert.deepEqual(namesOf(walk.pathTo(1, 0)), ["right"]);
+  assert.deepEqual([walk.pathTo(2, 0), walk.pathTo(0, 1), walk.pathTo(1, 1)], [null, null, null]);
 });
 
 test("the tiles to light up are the ones that a walk can reach", () => {

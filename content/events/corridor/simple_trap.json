@@ -1,0 +1,152 @@
+{
+  "id": "simple_trap",
+  "sprite": "trap_tile",
+  "min_floor": 1,
+  "text": [
+    { "es": "Mientras caminas a través de las lúgrubes mazmorras, con paso firme, notas como una baldosa hace \"clic\"." },
+    { "es": "Junto al sonido simple de tu pisada, escuchas un \"clic\"." }
+  ],
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No hacer nada",
+        "en": "Do nothing"
+      },
+      "result": {
+        "text": [
+          { "es": "De la pared escuchas unos ligeros sonidos de viento y, de repente, sientes un dolor punzante en el hombro." },
+          { "es": "No consigues reaccionar a tiempo y escuchas como un sonido como de engranaje y sientes un dolor punzante a un costado." }
+        ],
+        "health": [-35, -25]
+      }
+    },
+    {
+      "id": "agility",
+      "attribute_option": true,
+      "label": {
+        "es": "Agacharse"
+      },
+      "roll": { "stat": "agility", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Tus instintos gritan \"¡agáchate, ya!\". Y, de repente, te pasa rozando una saeta que se clava en el lado opuesto del pasillo, inofensiva. "
+        }
+      },
+      "failure": {
+        "text": {
+          "es": "Tus instintos gritan \"¡agáchate, ya!\". Y, de repente, notas un dolor puzante en el gemelo. El trampero pensó en tus trucos cuando instaló la trampa."
+        },
+        "health": [-35, -20]
+      }
+    },
+    {
+      "id": "strenght",
+      "attribute_option": true,
+      "label": {
+        "es": "Tapar el agujero con el pulgar"
+      },
+      "roll": { "stat": "strength", "difficulty": 11 },
+      "success": {
+        "text": [
+          { "es": "Tu primera reacción es tapar el agujero con el pulgar. Sientes una ligera presión en el dedo, como cuando te clavas una aguja." },
+          { "es": "Sorprendentemente, ha funcionado... parcialmente." }
+        ],
+        "health": [-2, -1]
+      },
+      "failure": {
+        "text": [
+          { "es": "Durante un breve instante nada pasa, luego sientes un dolor punzante en el pulgar." },
+          { "es": "No llegas a tiempo de tapar el agujero con el pulgar." }
+        ],
+        "health": [-35, -20]
+      },
+      "with_item": [
+        {
+          "id": "strenght_blunt",
+          "tag": "blunt",
+          "label": {
+            "es": "Rápidamente comparas el ancho de tu {item} con el del agujero de la pared."
+          },
+          "success": {
+            "text": {
+              "es": "Con toda la fuerza de la que dispones, metes a presión el mango de tu {item}. ¡Justo a tiempo!"
+            },
+            "health": [0, 0],
+            "lose_item_chance": 1
+          },
+          "failure": {
+            "text": {
+              "es": "Con toda la fuerza de la que dispones, intentas meter a presión el mango de tu {item}, pero es demasiado grueso y la saeta consigue escapar, hacia tus manos."
+            },
+            "health": [-35, -20],
+            "lose_item_chance": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "intelligence",
+      "attribute_option": true,
+      "label": {
+        "es": "Pensar en cómo detener el mecanismo"
+      },
+      "roll": { "stat": "intelligence", "difficulty": 10 },
+      "success": {
+        "text": { "es": "Al oír \"clic\" tu cerebro empieza a trabajar a una velocidad vertiginosa, pensando qué puede hacer.\n\nSin embargo, la saeta es más rápida." },
+        "health": [-10, -5]
+      },
+      "failure": {
+        "text": { "es": "Al oír \"clic\" tu cerebro empieza a trabajar a una velocidad vertiginosa y decides que, en realidad, no es nada de lo que preocuparse.\n\nSin embargo, la saeta que notas en tu costado tiene otra opinión." },
+        "health": [-35, -20]
+      },
+      "with_item": [
+        {
+          "id": "intelligence_book",
+          "tag": "book",
+          "label": {
+            "es": "Buscar solución en un libro"
+          },
+          "success": {
+            "text": {
+              "es": "Rápidamente sacas el libro, te dispones a abrir sus páginas, y ves como una saeta se queda a pocos centímetros de tu cara. ¡El libro acaba de salvarte!"
+            },
+            "lose_item_chance": 0.5
+          },
+          "failure": {
+            "text": {
+              "es": "Sacas el libro y te pones a otearlo. Página a página, quizás en este capítulo haya algo, o quizás en el otro.\n\nAl cabo de un rato te das cuenta que tienes una saeta clavada en el muslo."
+            },
+            "health": [-35, -20]
+          }
+        }
+      ]
+    },
+    {
+      "id": "charisma",
+      "attribute_option": true,
+      "label": { "es": "Sonreir" },
+      "roll": { "stat": "charisma", "difficulty": 12 },
+      "success": {
+        "text": { "es": "Ante la adversidad, sonríes a la oscuridad. Nada sucede." }
+      },
+      "failure": {
+        "text": { "es": "Sonríes, esperando algo. Ese algo llega, en forma de saeta en el brazo." },
+        "health": [-35, -20]
+      }
+    },
+    {
+      "id": "trust_luck",
+      "attribute_option": true,
+      "label": { "es": "Cerrar los ojos" },
+      "roll": { "stat": "luck", "difficulty": 11 },
+      "success": {
+        "text": { "es": "Cierras los ojos, esperando que no suceda nada. \n\nAl cabo de de unos agonizantes segudos, abres un ojo y respiras aliviado." }
+      },
+      "failure": {
+        "text": { "es": "Cierras los ojos, esperando que no suceda nada.\n\nAl cabo de unos agonizantes segundos, abres un ojo y te horroriza ver como atienes dos saetas clavadas en el costado. ¡Qué profesional, ni te enteraste del pinchazo!" },
+        "health": [-45, -30]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "golden_bracelet",
+  "sprite": "golden_bracelet",
+  "name": {
+    "es": "pulsera de oro"
+  },
+  "tier": 3,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "light_radius": 1, "random_roll_bonus": { "amount": 2, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

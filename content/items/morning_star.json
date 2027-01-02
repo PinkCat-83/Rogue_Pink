@@ -1,0 +1,12 @@
+{
+  "id": "morning_star",
+  "sprite": "mace",
+  "name": {
+    "es": "maza"
+  },
+  "tier": 3,
+  "tags": ["blunt"],
+  "bonus": 4,
+  "max_uses": 6,
+  "effects": { "roll_bonus": { "strength": 1 } }
+}

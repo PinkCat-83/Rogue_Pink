@@ -1,0 +1,12 @@
+{
+  "id": "gloomy_lamp",
+  "sprite": "gloomy_lamp",
+  "name": {
+    "es": "lámpara lúgubre"
+  },
+  "tier": 2,
+  "tags": ["light", "fire"],
+  "slot": "light",
+  "max_uses": 1,
+  "effects": { "light_radius": 1, "random_roll_bonus": { "amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

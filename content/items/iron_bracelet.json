@@ -1,0 +1,11 @@
+{
+  "id": "iron_bracelet",
+  "sprite": "iron_bracelet",
+  "name": {
+    "es": "pulsera de hierro"
+  },
+  "tier": 1,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "random_roll_bonus": { "amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

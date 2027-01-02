@@ -1,0 +1,12 @@
+{
+  "id": "imp",
+  "sprite": "imp",
+  "name": {
+    "es": "diablillo"
+  },
+  "tier": 4,
+  "tags": ["light", "fire", "cursed"],
+  "slot": "light",
+  "max_uses": 5,
+  "effects": { "light_radius": 2, "roll_bonus": { "strength": -1, "agility": -1, "intelligence": -1, "charisma": -1, "luck": -1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

@@ -18,30 +18,8 @@
       }
     },
     {
-      "id": "option_1",
-      "label": { "es": "Rezar", "en": "Pray" },
-      "requires": { "tag": "holy" },
-      "roll": { "stat": "charisma", "difficulty": 2 },
-      "success": {
-        "text": [
-          { "es": "Tus plegarias han sido escuchadas.", "en": "Your prayers have been heard." },
-          { "es": "¿Ha sonreído de alivio el esqueleto?", "en": "Did the skeleton just smile with relief?" }
-        ],
-        "health": [20, 20],
-        "sanity": [1, 1],
-        "lose_item_chance": 0.5
-      },
-      "failure": {
-        "text": [
-          { "es": "Tus plegarias caen en saco roto y te desmoralizas pensando que no hay nadie velando por ti.", "en": "Your prayers fall on deaf ears, and you lose heart at the thought that nobody is watching over you." },
-          { "es": "Nadie escucha tus susurros aquí.", "en": "Nobody hears your whispers here." }
-        ],
-        "sanity": [-1, -1],
-        "lose_item_chance": 1
-      }
-    },
-    {
       "id": "option_2",
+      "attribute_option": true,
       "label": {
         "es": "Abrir la mano",
         "en": "Open the hand"
@@ -79,6 +57,7 @@
     },
     {
       "id": "option_4",
+      "attribute_option": true,
       "label": {
         "es": "Rebuscar alrededor",
         "en": "Search around"
@@ -94,6 +73,45 @@
       "failure": {
         "text": { "es": "Por más que buscas y descolocas los huesos, no encuentras nada.", "en": "No matter how much you search and scatter the bones, you find nothing." }
       }
+    },
+    {
+      "id": "charisma",
+      "attribute_option": true,
+      "label": {},
+      "roll": { "stat": "charisma", "difficulty": 2 },
+      "success": {
+        "text": {}
+      },
+      "failure": {
+        "text": {}
+      },
+      "with_item": [
+        {
+          "id": "option_1",
+          "tag": "holy",
+          "label": {
+            "es": "Rezar",
+            "en": "Pray"
+          },
+          "success": {
+            "text": [
+              { "es": "Tus plegarias han sido escuchadas.", "en": "Your prayers have been heard." },
+              { "es": "¿Ha sonreído de alivio el esqueleto?", "en": "Did the skeleton just smile with relief?" }
+            ],
+            "health": [20, 20],
+            "sanity": [1, 1],
+            "lose_item_chance": 0.5
+          },
+          "failure": {
+            "text": [
+              { "es": "Tus plegarias caen en saco roto y te desmoralizas pensando que no hay nadie velando por ti.", "en": "Your prayers fall on deaf ears, and you lose heart at the thought that nobody is watching over you." },
+              { "es": "Nadie escucha tus susurros aquí.", "en": "Nobody hears your whispers here." }
+            ],
+            "sanity": [-1, -1],
+            "lose_item_chance": 1
+          }
+        }
+      ]
     }
   ]
 }

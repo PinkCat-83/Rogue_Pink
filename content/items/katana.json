@@ -1,0 +1,12 @@
+{
+  "id": "katana",
+  "sprite": "katana",
+  "name": {
+    "es": "katana"
+  },
+  "tier": 3,
+  "tags": ["sharp"],
+  "bonus": 3,
+  "max_uses": 6,
+  "effects": { "roll_bonus": { "agility": 2 } }
+}

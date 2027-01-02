@@ -1,0 +1,40 @@
+{
+  "id": "recycling",
+  "sprite": "event",
+  "min_floor": 1,
+  "text": {
+    "es": "En la pared hay una boca de piedra con una palabra tallada encima: «RECICLAJE». Se abre despacio, como si esperase algo, y de dentro sale un olor a pan recién hecho.",
+    "en": "There is a stone mouth in the wall, with a word carved above it: \"RECYCLING\". It opens slowly, as if waiting for something, and a smell of fresh bread comes from inside."
+  },
+  "options": [
+    {
+      "id": "do_nothing",
+      "label": {
+        "es": "No darle nada",
+        "en": "Give it nothing"
+      },
+      "result": {
+        "text": {
+          "es": "La boca suelta un suspiro de decepción y se cierra. Donde estaba solo queda pared.",
+          "en": "The mouth lets out a disappointed sigh and closes. Only the wall is left where it was."
+        }
+      }
+    },
+    {
+      "id": "recycle",
+      "label": {
+        "es": "Darle uno de tus objetos a cambio de comida (+50)",
+        "en": "Give it one of your items in return for food (+50)"
+      },
+      "requires": { "tag": "any" },
+      "result": {
+        "text": {
+          "es": "La boca mastica con calma y se lo traga: {item}, adiós para siempre. Después de un eructo, escupe un buen montón de comida todavía caliente.",
+          "en": "The mouth chews calmly and swallows: {item}, gone for good. After a burp, it spits out a good pile of food, still warm."
+        },
+        "food": 50,
+        "lose_item_chance": 1
+      }
+    }
+  ]
+}

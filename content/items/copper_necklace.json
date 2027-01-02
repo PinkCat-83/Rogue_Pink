@@ -1,0 +1,11 @@
+{
+  "id": "copper_necklace",
+  "sprite": "copper_necklace",
+  "name": {
+    "es": "collar de cobre"
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "necklace",
+  "effects": { "random_roll_bonus": { "amount": 2, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

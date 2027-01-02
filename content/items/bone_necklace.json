@@ -1,0 +1,11 @@
+{
+  "id": "bone_necklace",
+  "sprite": "bone_necklace",
+  "name": {
+    "es": "collar de hueso"
+  },
+  "tier": 1,
+  "tags": ["jewel", "cursed"],
+  "slot": "necklace",
+  "effects": { "random_roll_bonus": { "amount": 1, "other_amount": -1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

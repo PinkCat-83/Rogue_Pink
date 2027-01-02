@@ -9,8 +9,8 @@
     "es": "Te deja una marca verde en el dedo.",
     "en": "It leaves a green mark on your finger."
   },
-  "tier": 1,
+  "tier": 2,
   "tags": ["jewel"],
   "slot": "ring",
-  "effects": { "roll_bonus": { "luck": 1 } }
+  "effects": { "random_roll_bonus": { "amount": 2, "stats": ["luck", "strength", "agility", "intelligence", "charisma"] } }
 }

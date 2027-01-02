@@ -1,0 +1,10 @@
+{
+  "id": "ice_cream",
+  "sprite": "ice_cream",
+  "name": {
+    "es": "helado"
+  },
+  "tier": 2,
+  "tags": ["food"],
+  "usable": { "food": [40, 45] }
+}

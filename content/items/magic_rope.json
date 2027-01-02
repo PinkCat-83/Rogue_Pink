@@ -1,0 +1,12 @@
+{
+  "id": "magic_rope",
+  "sprite": "magic_rope",
+  "name": {
+    "es": "cuerda mágica"
+  },
+  "tier": 4,
+  "tags": ["rope"],
+  "bonus": 4,
+  "max_uses": 2,
+  "effects": { "random_roll_bonus": { "amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

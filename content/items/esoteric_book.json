@@ -1,0 +1,24 @@
+{
+  "id": "esoteric_book",
+  "sprite": "esoteric_book",
+  "name": {
+    "es": "libro esotérico"
+  },
+  "tier": 3,
+  "tags": ["book"],
+  "bonus": 2,
+  "max_uses": 2,
+  "usable": [
+    {
+      "chance": 50,
+      "intelligence": -1,
+      "luck": 1
+    },
+    {
+      "chance": 50,
+      "charisma": -1,
+      "luck": 1
+    }
+  ],
+  "spent_on_use": true
+}

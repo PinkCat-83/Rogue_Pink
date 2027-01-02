@@ -1,0 +1,11 @@
+{
+  "id": "golden_key",
+  "sprite": "golden_key",
+  "name": {
+    "es": "llave dorada"
+  },
+  "tier": 3,
+  "tags": ["key"],
+  "max_uses": 2,
+  "open_chance": 100
+}

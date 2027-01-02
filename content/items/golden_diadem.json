@@ -1,0 +1,11 @@
+{
+  "id": "golden_diadem",
+  "sprite": "golden_diadem",
+  "name": {
+    "es": "diadema de oro"
+  },
+  "tier": 3,
+  "tags": ["jewel"],
+  "slot": "diadem",
+  "effects": { "light_radius": 1, "random_roll_bonus": { "amount": 1, "other_amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

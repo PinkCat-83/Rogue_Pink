@@ -1,0 +1,3 @@
+{
+  "1": { "wall": "Wall-1", "extra_walls": ["Wall-2", "Wall-3"], "floor": "Floor-1", "extra_floors": ["Floor-2", "Floor-3", "Floor-4"], "obstacles": ["obstacle-1", "obstacle-2"] }
+}

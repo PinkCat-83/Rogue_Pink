@@ -1,0 +1,11 @@
+{
+  "id": "bismuth_diadem",
+  "sprite": "bismuth_diadem",
+  "name": {
+    "es": "diadema de bismuto"
+  },
+  "tier": 4,
+  "tags": ["jewel"],
+  "slot": "diadem",
+  "effects": { "roll_bonus": { "charisma": 1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

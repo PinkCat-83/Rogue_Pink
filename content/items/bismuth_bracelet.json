@@ -1,0 +1,11 @@
+{
+  "id": "bismuth_bracelet",
+  "sprite": "bismuth_bracelet",
+  "name": {
+    "es": "pulsera de bismuto"
+  },
+  "tier": 4,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "roll_bonus": { "agility": 1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "brass_knuckles",
+  "sprite": "brass_knuckles",
+  "name": {
+    "es": "puño de hierro"
+  },
+  "tier": 2,
+  "tags": ["blunt"],
+  "bonus": 2,
+  "max_uses": 6,
+  "effects": { "roll_bonus": { "strength": 1 } }
+}

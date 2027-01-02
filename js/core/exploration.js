@@ -10,9 +10,13 @@ const placeOf = (tile) => (tile.room === null ? "corridor" : "room");
 export class Exploration {
   // `settings.darkness_by_distance` holds one value per tile of distance, from
   // 0 (clear) to 1 (black). Its length is how far the light normally reaches.
+  // `settings.shadow_darkness` is how dark the shadows of the walls are, from 0 (none) to 1 (black),
+  // and `settings.character_shadow_darkness`, the one of the character.
   constructor(floor, settings) {
     this.floor = floor;
     this.darknessByDistance = settings.darkness_by_distance;
+    this.shadowDarkness = settings.shadow_darkness ?? 0;
+    this.characterShadowDarkness = settings.character_shadow_darkness ?? 0;
     this.position = { ...floor.start };
     // Keys of the tiles that the light has ever reached.
     this.discovered = new Set();
@@ -42,9 +46,12 @@ export class Exploration {
     }
   }
 
-  // Whether the character can step on a tile, as far as the player knows.
+  // Whether the character can step on a tile, as far as the player knows. Without any light, it can
+  // still feel its way to the tiles at its sides.
   canEnter(tile) {
-    return tile.feature !== "obstacle" && this.discovered.has(keyOf(tile.x, tile.y));
+    const { x, y } = this.position;
+    return tile.feature !== "obstacle" && (this.discovered.has(keyOf(tile.x, tile.y))
+      || Math.abs(tile.x - x) + Math.abs(tile.y - y) === 1);
   }
 
   // Keys of the tiles that pathTo finds a way to, and of the one where the character is.
@@ -117,6 +124,15 @@ export class Exploration {
     this.plannedEvents.delete(key);
     if (event?.persistent_event) this.persistentEvents.set(key, event);
     else this.finishedEvents.add(key);
+  }
+
+  // Call when an event is started by the one of this tile. If it is persistent, it stays here
+  // instead of the other one. It does nothing on the exit, where events happen on the way down.
+  replaceEvent(event) {
+    const { x, y } = this.position;
+    if (!event.persistent_event || this.floor.grid.get(x, y).feature !== "event") return;
+    this.finishedEvents.delete(keyOf(x, y));
+    this.persistentEvents.set(keyOf(x, y), event);
   }
 
   // Call when an outcome removes the persistent event of this tile. It does nothing if there

@@ -1,6 +1,7 @@
 {
-  "corridor": ["collapsing_floor", "dark_draft", "merchant_trade", "rotten_skeleton_floor", "spike_trap", "wandering_merchant"],
+  "corridor": ["rotten_skeleton_floor", "simple_trap", "spike_trap", "wandering_merchant"],
   "room": ["abandoned_camp_good", "dusty_chest", "forgotten_altar", "locked_chest", "old_fountain", "pantry_chest", "skeleton_gambler", "travel_chest", "whispering_mirror"],
-  "both": ["starving_dog", "zombie_attack"],
-  "floor_change": ["broken_stairs"]
+  "both": ["recycling", "starving_dog", "zombie_attack"],
+  "floor_change": ["broken_stairs"],
+  "chained": []
 }

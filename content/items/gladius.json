@@ -1,0 +1,11 @@
+{
+  "id": "gladius",
+  "sprite": "gladius",
+  "name": {
+    "es": "gladius"
+  },
+  "tier": 2,
+  "tags": ["sharp"],
+  "bonus": 4,
+  "max_uses": 6
+}

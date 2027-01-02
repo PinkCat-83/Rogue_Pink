@@ -23,6 +23,7 @@
     },
     {
       "id": "drink",
+      "attribute_option": true,
       "label": {
         "es": "Beber",
         "en": "Drink"
@@ -58,30 +59,43 @@
       }
     },
     {
-      "id": "bless",
-      "label": {
-        "es": "Bendecir la fuente ({item})",
-        "en": "Bless the fountain ({item})"
-      },
-      "requires": { "tag": "holy" },
+      "id": "intelligence",
+      "attribute_option": true,
+      "label": {},
       "roll": { "stat": "intelligence", "difficulty": 7 },
       "success": {
-        "text": {
-          "es": "El agua se vuelve cristalina. Bebes hasta sentirte como nuevo.",
-          "en": "The water turns crystal clear. You drink until you feel brand new."
-        },
-        "health": 70,
-        "sanity": 1,
-        "lose_item_chance": 0.5
+        "text": {}
       },
       "failure": {
-        "text": {
-          "es": "La fuente burbujea y se apaga. Apenas alcanzas a beber un trago.",
-          "en": "The fountain bubbles and dies out. You barely get one sip."
-        },
-        "health": 10,
-        "lose_item_chance": 0.5
-      }
+        "text": {}
+      },
+      "with_item": [
+        {
+          "id": "bless",
+          "tag": "holy",
+          "label": {
+            "es": "Bendecir la fuente ({item})",
+            "en": "Bless the fountain ({item})"
+          },
+          "success": {
+            "text": {
+              "es": "El agua se vuelve cristalina. Bebes hasta sentirte como nuevo.",
+              "en": "The water turns crystal clear. You drink until you feel brand new."
+            },
+            "health": 70,
+            "sanity": 1,
+            "lose_item_chance": 0.5
+          },
+          "failure": {
+            "text": {
+              "es": "La fuente burbujea y se apaga. Apenas alcanzas a beber un trago.",
+              "en": "The fountain bubbles and dies out. You barely get one sip."
+            },
+            "health": 10,
+            "lose_item_chance": 0.5
+          }
+        }
+      ]
     }
   ]
 }

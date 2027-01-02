@@ -9,7 +9,7 @@ const PICTURE_SIZE = 64;
 
 let box;
 
-function show(element, { title, sprite, description, lines = [], action }) {
+function show(element, { title, sprite, category, description, lines = [], action }) {
   if (!box) {
     box = create("div", { id: "tooltip", role: "tooltip" });
     // A popover is also seen over the open dialogs.
@@ -17,7 +17,12 @@ function show(element, { title, sprite, description, lines = [], action }) {
     document.body.append(box);
   }
   box.replaceChildren(create("b", { textContent: title }));
-  if (sprite) box.prepend(createIcon(sprite, PICTURE_SIZE));
+  if (sprite || category) {
+    const head = create("div", { className: "tooltip-head" });
+    if (sprite) head.append(createIcon(sprite, PICTURE_SIZE));
+    if (category) head.append(create("span", { className: "tooltip-category", textContent: category }));
+    box.prepend(head);
+  }
   if (description) box.append(create("p", { textContent: description }));
   if (lines.length > 0) {
     box.append(create("ul", {}, ...lines.map((line) => create("li", { textContent: line }))));
@@ -43,8 +48,9 @@ export const describe = (nameKey, key = nameKey) => ({
   description: hasText(`${key}.description`) ? t(`${key}.description`) : "",
 });
 
-// `getDetails` returns { title, sprite, description, lines, action }, in the current
-// language. `action` tells what the player can do with it.
+// `getDetails` returns { title, sprite, category, description, lines, action }, in the current
+// language. `category` goes at the top right corner and `action` tells what the player can do
+// with it.
 export function attachTooltip(element, getDetails) {
   element.classList.add("has-tooltip");
   element.setAttribute("aria-describedby", "tooltip");

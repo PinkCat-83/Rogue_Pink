@@ -10,8 +10,8 @@
     "en": "A stick, a rag and some pitch."
   },
   "tier": 1,
-  "tags": ["fire"],
-  "bonus": 3,
-  "max_uses": 5,
+  "tags": ["light", "fire"],
+  "slot": "light",
+  "max_uses": 2,
   "effects": { "light_radius": 1 }
 }

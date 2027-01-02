@@ -1,0 +1,11 @@
+{
+  "id": "silver_bracelet",
+  "sprite": "silver_bracelet",
+  "name": {
+    "es": "pulsera de plata"
+  },
+  "tier": 3,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

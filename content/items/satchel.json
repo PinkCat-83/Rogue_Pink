@@ -1,0 +1,11 @@
+{
+  "id": "satchel",
+  "sprite": "satchel",
+  "name": {
+    "es": "zurrón"
+  },
+  "tier": 1,
+  "tags": ["wearable"],
+  "slot": "backpack",
+  "effects": { "inventory_slots": 1 }
+}

@@ -24,6 +24,7 @@
     },
     {
       "id": "use_fists",
+      "attribute_option": true,
       "label": {
         "es": "Atacar con tus puños",
         "en": "Attack with your fists"
@@ -42,56 +43,167 @@
           "en": "Your punches do nothing to it. Its punches do plenty to you."
         },
         "health": -30
-      }
+      },
+      "with_item": [
+        {
+          "id": "use_blunt",
+          "tag": "blunt",
+          "label": {
+            "es": "Usar arma de impacto ({item})",
+            "en": "Use a blunt weapon ({item})"
+          },
+          "success": {
+            "text": {
+              "es": "Le aciertas de lleno en la cabeza y se desploma. Algo tintinea entre sus harapos.",
+              "en": "You hit it square on the head and it collapses. Something jingles among its rags."
+            },
+            "gold": 5,
+            "lose_item_chance": 0.1
+          },
+          "failure": {
+            "text": {
+              "es": "El golpe apenas lo frena. Se te echa encima.",
+              "en": "The blow barely slows it down. It throws itself on you."
+            },
+            "health": -20,
+            "lose_item_chance": 0.3
+          }
+        }
+      ]
     },
     {
-      "id": "use_holy",
+      "id": "dodge",
+      "attribute_option": true,
       "label": {
-        "es": "Usar objeto sagrado ({item})",
-        "en": "Use a holy object ({item})"
+        "es": "Esquivarlo",
+        "en": "Dodge it"
       },
-      "requires": { "tag": "holy" },
-      "roll": { "stat": "intelligence", "difficulty": 8 },
+      "roll": { "stat": "agility", "difficulty": 9 },
       "success": {
         "text": {
-          "es": "El zombie se deshace en cenizas. Por un momento, todo parece tener sentido.",
-          "en": "The zombie crumbles to ash. For a moment, everything seems to make sense."
-        },
-        "sanity": 1,
-        "lose_item_chance": 1
+          "es": "Te apartas justo a tiempo. El zombie se estampa contra la pared y no se levanta.",
+          "en": "You step aside just in time. The zombie crashes into the wall and does not get up."
+        }
       },
       "failure": {
         "text": {
-          "es": "Te tiembla la mano y el zombie se te echa encima.",
-          "en": "Your hand shakes and the zombie is upon you."
+          "es": "Te apartas hacia el lado equivocado. El zombie te muerde el hombro.",
+          "en": "You step to the wrong side. The zombie bites your shoulder."
         },
-        "health": -20,
-        "lose_item_chance": 1
-      }
+        "health": -30
+      },
+      "with_item": [
+        {
+          "id": "use_blade",
+          "tag": "sharp",
+          "label": {
+            "es": "Usar arma de corte ({item})",
+            "en": "Use a bladed weapon ({item})"
+          },
+          "success": {
+            "text": {
+              "es": "Lo derribas de un tajo. Entre sus harapos había unas monedas.",
+              "en": "You cut it down in one stroke. There were some coins among its rags."
+            },
+            "gold": 5,
+            "lose_item_chance": 0.1
+          },
+          "failure": {
+            "text": {
+              "es": "El filo resbala y el zombie te alcanza.",
+              "en": "The blade slips and the zombie reaches you."
+            },
+            "health": -20,
+            "lose_item_chance": 0.3
+          }
+        }
+      ]
     },
     {
-      "id": "use_blade",
-      "label": {
-        "es": "Usar arma de corte ({item})",
-        "en": "Use a bladed weapon ({item})"
+      "id": "intelligence",
+      "attribute_option": true,
+      "label": { "es": "Buscarle un punto débil", "en": "Look for a weak spot" },
+      "roll": { "stat": "intelligence", "difficulty": 9 },
+      "success": {
+        "text": { "es": "Una de sus rodillas apenas aguanta. Una patada bien dada y ya no puede seguirte.", "en": "One of its knees barely holds. One well-placed kick and it can no longer follow you." }
       },
-      "requires": { "tag": "sharp" },
-      "roll": { "stat": "strength", "difficulty": 9 },
+      "failure": {
+        "text": { "es": "Mientras lo estudias, él ya ha elegido dónde morder.", "en": "While you study it, it has already chosen where to bite." },
+        "health": -30
+      },
+      "with_item": [
+        {
+          "id": "use_holy",
+          "tag": "holy",
+          "label": {
+            "es": "Usar objeto sagrado ({item})",
+            "en": "Use a holy object ({item})"
+          },
+          "difficulty": 8,
+          "success": {
+            "text": {
+              "es": "El zombie se deshace en cenizas. Por un momento, todo parece tener sentido.",
+              "en": "The zombie crumbles to ash. For a moment, everything seems to make sense."
+            },
+            "sanity": 1,
+            "lose_item_chance": 1
+          },
+          "failure": {
+            "text": {
+              "es": "Te tiembla la mano y el zombie se te echa encima.",
+              "en": "Your hand shakes and the zombie is upon you."
+            },
+            "health": -20,
+            "lose_item_chance": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "blend_in",
+      "attribute_option": true,
+      "label": {
+        "es": "Hacerte pasar por zombie",
+        "en": "Pretend to be a zombie"
+      },
+      "roll": { "stat": "charisma", "difficulty": 9 },
       "success": {
         "text": {
-          "es": "Lo derribas de un tajo. Entre sus harapos había unas monedas.",
-          "en": "You cut it down in one stroke. There were some coins among its rags."
+          "es": "Gruñes, babeas y arrastras un pie. Te olisquea y sigue su camino.",
+          "en": "You growl, drool and drag one foot. It sniffs you and goes on its way."
         },
-        "gold": 5,
-        "lose_item_chance": 0.1
+        "sanity": 1
       },
       "failure": {
         "text": {
-          "es": "El filo resbala y el zombie te alcanza.",
-          "en": "The blade slips and the zombie reaches you."
+          "es": "Tu gruñido no convence a nadie. El mordisco, en cambio, es de lo más auténtico.",
+          "en": "Your growl convinces nobody. The bite, on the other hand, is quite authentic."
         },
-        "health": -20,
-        "lose_item_chance": 0.3
+        "health": -25,
+        "sanity": -1
+      }
+    },
+    {
+      "id": "throw_rubble",
+      "attribute_option": true,
+      "label": {
+        "es": "Lanzarle lo primero que encuentres",
+        "en": "Throw the first thing you find"
+      },
+      "roll": { "stat": "luck", "difficulty": 8 },
+      "success": {
+        "text": {
+          "es": "Es un cascote y le da entre los ojos. Debajo había unas monedas.",
+          "en": "It is a chunk of rubble, and it hits it between the eyes. There were some coins under it."
+        },
+        "gold": 10
+      },
+      "failure": {
+        "text": {
+          "es": "Es un puñado de polvo. Al zombie no le impresiona.",
+          "en": "It is a handful of dust. The zombie is not impressed."
+        },
+        "health": -30
       }
     }
   ]

@@ -1,0 +1,12 @@
+{
+  "id": "pocket_knife",
+  "sprite": "pocket_knife",
+  "name": {
+    "es": "navaja"
+  },
+  "tier": 1,
+  "tags": ["sharp"],
+  "bonus": 1,
+  "max_uses": 3,
+  "effects": { "roll_bonus": { "agility": 1 } }
+}

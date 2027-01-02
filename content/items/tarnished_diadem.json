@@ -1,16 +1,16 @@
 {
   "id": "tarnished_diadem",
-  "sprite": "tarnished_diadem",
+  "sprite": "silver_diadem",
   "name": {
-    "es": "diadema deslustrada",
-    "en": "tarnished diadem"
+    "es": "diadema de plata",
+    "en": "silver diadem"
   },
   "description": {
     "es": "Perdió el brillo, no el porte.",
     "en": "It lost its shine, not its poise."
   },
-  "tier": 2,
+  "tier": 3,
   "tags": ["jewel"],
   "slot": "diadem",
-  "effects": { "roll_bonus": { "intelligence": 1 } }
+  "effects": { "random_roll_bonus": { "amount": 2, "other_amount": 1, "stats": ["intelligence", "strength", "agility", "charisma", "luck"] } }
 }

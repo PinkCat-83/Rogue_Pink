@@ -1,6 +1,7 @@
 // Background of the title screen: the landscape title.png of content/images/ or, while
 // there is none, a corridor of the dungeon with the character in it.
 
+import { CHARACTER, drawCharacter } from "./character-views.js";
 import { drawSprite, fetchSprite } from "./sprites.js";
 
 const IMAGE_NAME = "title";
@@ -49,7 +50,7 @@ export class TitleScreen {
       context.fillStyle = `rgb(0 0 0 / ${darkness})`;
       context.fillRect(column * TILE, 0, TILE, HEIGHT);
     }
-    drawSprite(context, "start", CHARACTER_COLUMN * TILE, FLOOR_ROW * TILE, TILE);
+    drawCharacter(context, CHARACTER, "left", CHARACTER_COLUMN * TILE, FLOOR_ROW * TILE, TILE);
   }
 
   // Covers the screen, enlarged a whole number of times in pixels of the screen, so all

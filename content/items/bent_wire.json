@@ -1,0 +1,11 @@
+{
+  "id": "bent_wire",
+  "sprite": "bent_wire",
+  "name": {
+    "es": "alambre doblado"
+  },
+  "tier": 1,
+  "tags": ["tool"],
+  "bonus": 1,
+  "max_uses": 2
+}

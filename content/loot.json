@@ -6,5 +6,20 @@
   "p1_gold_or_random_potion": [
     { "chance": 50, "gold": [5, 20] },
     { "chance": 50, "gain_item": [{ "tag": "potion" }] }
+  ],
+  "tier_1_items": [
+    { "chance": 100, "gain_item": [{ "tag": "food", "tiers": [1] }, { "tag": "potion", "tiers": [1] }, { "tag": "blunt", "tiers": [1] }, { "tag": "sharp", "tiers": [1] }] }
+  ],
+  "loot_tier_1": [
+    { "chance": 100, "gain_item": [{ "tag": "food", "tiers": [1] }, { "tag": "potion", "tiers": [1] }, { "tag": "sharp", "tiers": [1] }, { "tag": "blunt", "tiers": [1] }, { "tag": "tool", "tiers": [1] }, { "tag": "rope", "tiers": [1] }, { "tag": "key", "tiers": [1] }, { "tag": "light", "tiers": [1] }, { "tag": "fire", "tiers": [1] }, { "tag": "holy", "tiers": [1] }, { "tag": "cursed", "tiers": [1] }, { "tag": "book", "tiers": [1] }, { "tag": "wearable", "tiers": [1] }, { "tag": "jewel", "tiers": [1] }] }
+  ],
+  "loot_tier_2": [
+    { "chance": 100, "gain_item": [{ "tag": "food", "tiers": [2] }, { "tag": "potion", "tiers": [2] }, { "tag": "sharp", "tiers": [2] }, { "tag": "blunt", "tiers": [2] }, { "tag": "tool", "tiers": [2] }, { "tag": "rope", "tiers": [2] }, { "tag": "key", "tiers": [2] }, { "tag": "light", "tiers": [2] }, { "tag": "fire", "tiers": [2] }, { "tag": "holy", "tiers": [2] }, { "tag": "cursed", "tiers": [2] }, { "tag": "book", "tiers": [2] }, { "tag": "wearable", "tiers": [2] }, { "tag": "jewel", "tiers": [2] }] }
+  ],
+  "loot_tier_3": [
+    { "chance": 100, "gain_item": [{ "tag": "food", "tiers": [3] }, { "tag": "potion", "tiers": [3] }, { "tag": "sharp", "tiers": [3] }, { "tag": "blunt", "tiers": [3] }, { "tag": "tool", "tiers": [3] }, { "tag": "rope", "tiers": [3] }, { "tag": "key", "tiers": [3] }, { "tag": "light", "tiers": [3] }, { "tag": "fire", "tiers": [3] }, { "tag": "holy", "tiers": [3] }, { "tag": "cursed", "tiers": [3] }, { "tag": "book", "tiers": [3] }, { "tag": "wearable", "tiers": [3] }, { "tag": "jewel", "tiers": [3] }] }
+  ],
+  "loot_tier_4": [
+    { "chance": 100, "gain_item": [{ "tag": "food", "tiers": [4] }, { "tag": "potion", "tiers": [4] }, { "tag": "sharp", "tiers": [4] }, { "tag": "blunt", "tiers": [4] }, { "tag": "tool", "tiers": [4] }, { "tag": "rope", "tiers": [4] }, { "tag": "key", "tiers": [4] }, { "tag": "light", "tiers": [4] }, { "tag": "fire", "tiers": [4] }, { "tag": "holy", "tiers": [4] }, { "tag": "cursed", "tiers": [4] }, { "tag": "book", "tiers": [4] }, { "tag": "wearable", "tiers": [4] }, { "tag": "jewel", "tiers": [4] }] }
   ]
 }

@@ -9,8 +9,8 @@
     "es": "Fino, frío y demasiado bonito para este lugar.",
     "en": "Thin, cold and far too pretty for this place."
   },
-  "tier": 2,
+  "tier": 3,
   "tags": ["jewel"],
   "slot": "necklace",
-  "effects": { "roll_bonus": { "charisma": 1 } }
+  "effects": { "random_roll_bonus": { "amount": 3, "stats": ["charisma", "strength", "agility", "intelligence", "luck"] } }
 }

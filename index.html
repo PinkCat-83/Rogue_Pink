@@ -16,6 +16,7 @@
     <p id="title-status" role="status">Cargando…</p>
     <button type="button" id="continue" class="primary" data-i18n="title.continue" hidden></button>
     <button type="button" id="new-game" class="primary" data-i18n="title.new_game"></button>
+    <button type="button" id="quick-start" class="primary" data-i18n="title.quick_start"></button>
     <select class="language" data-i18n-label="app.language"></select>
     <div class="sound">
       <button type="button" class="icon music-toggle" data-i18n-label="app.music"><svg viewBox="0 0 16 16"><path d="M1 5h3l4-4v14l-4-4H1z"/><path class="when-on" d="M10 5h2v6h-2zM13 3h2v10h-2z"/><path class="when-off" d="M10 5l1-1 5 7-1 1zM15 4l1 1-5 7-1-1z"/></svg></button>
@@ -53,6 +54,7 @@
       </div>
     </div>
     <div class="explorer">
+      <button type="button" id="save-game" class="player-only" data-i18n="explore.save"></button>
       <button type="button" id="leave" data-i18n="title.back" data-i18n-dev="explore.leave"></button>
     </div>
   </section>
@@ -88,10 +90,10 @@
     <section class="generator dev-only">
       <h2 data-i18n="legend.title"></h2>
       <ul class="legend">
-        <li><canvas data-sprite="start"></canvas><span data-i18n="legend.start"></span></li>
+        <li><canvas id="legend-character"></canvas><span data-i18n="legend.start"></span></li>
         <li><canvas data-sprite="exit"></canvas><span data-i18n="legend.exit"></span></li>
         <li><canvas data-sprite="event"></canvas><span data-i18n="legend.event"></span><b id="count-event"></b></li>
-        <li><canvas data-sprite="obstacle"></canvas><span data-i18n="legend.obstacle"></span><b id="count-obstacle"></b></li>
+        <li><canvas data-sprite="obstacle-1"></canvas><span data-i18n="legend.obstacle"></span><b id="count-obstacle"></b></li>
         <li><i class="room-icon"></i><span data-i18n="legend.room"></span><b id="count-room"></b></li>
       </ul>
       <label class="check"><input id="show-path" type="checkbox"><span data-i18n="legend.path"></span></label>
@@ -135,6 +137,13 @@
         <h3 data-i18n="sheet.stats"></h3>
         <p data-part="points" aria-live="polite"></p>
         <ul data-part="stats" class="creator-stats"></ul>
+      </section>
+      <section class="creator-look">
+        <h3 data-i18n="creator.colors"></h3>
+        <div>
+          <canvas data-part="preview" aria-hidden="true"></canvas>
+          <ul data-part="colors" class="creator-colors"></ul>
+        </div>
       </section>
     </div>
     <section class="creator-page">

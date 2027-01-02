@@ -1,0 +1,11 @@
+{
+  "id": "huge_backpack",
+  "sprite": "huge_backpack",
+  "name": {
+    "es": "mochila enorme"
+  },
+  "tier": 3,
+  "tags": ["wearable"],
+  "slot": "backpack",
+  "effects": { "inventory_slots": 3, "roll_bonus": { "strength": -1, "agility": -1 } }
+}

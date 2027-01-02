@@ -1,0 +1,11 @@
+{
+  "id": "bismuth_armlet",
+  "sprite": "bismuth_armlet",
+  "name": {
+    "es": "brazalete de bismuto"
+  },
+  "tier": 4,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "roll_bonus": { "strength": 1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

@@ -9,8 +9,16 @@
     "es": "Dos ramas atadas con mucha fe.",
     "en": "Two branches tied together with a lot of faith."
   },
-  "tier": 2,
+  "tier": 3,
   "tags": ["holy"],
-  "bonus": 2,
-  "max_uses": 4
+  "bonus": 3,
+  "max_uses": 6,
+  "usable": [
+    {
+      "chance": 80,
+      "becomes": "wooden_spike"
+    }
+  ],
+  "spent_on_use": true,
+  "effects": { "roll_bonus": { "luck": 1 } }
 }

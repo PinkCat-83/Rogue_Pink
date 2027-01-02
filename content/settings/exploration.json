@@ -1,3 +1,5 @@
 {
-  "darkness_by_distance": [0, 0, 0.75]
+  "darkness_by_distance": [0, 0.75],
+  "shadow_darkness": 0.63,
+  "character_shadow_darkness": 0.41
 }

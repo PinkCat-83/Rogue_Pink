@@ -1,0 +1,12 @@
+{
+  "id": "holy_sword",
+  "sprite": "holy_sword",
+  "name": {
+    "es": "espada sagrada"
+  },
+  "tier": 4,
+  "tags": ["sharp", "holy"],
+  "bonus": 7,
+  "max_uses": 15,
+  "effects": { "roll_bonus": { "charisma": 1 } }
+}

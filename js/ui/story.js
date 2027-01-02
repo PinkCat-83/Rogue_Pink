@@ -60,12 +60,22 @@ const WRITERS = {
     t(step === lastStep ? "story.hunger_one" : "story.hunger", { step, last: lastStep }),
     `  ${changeLine({ resource: "health", amount, total })}`,
   ],
-  // `textVariant` is null if that result has no text.
-  item_used: ({ step, item, result, textVariant, changes, isSpent }) => [
+  // `textVariant` is null if that result has no text. Older adventures have neither `lostItem` nor what follows.
+  item_used: ({ step, item, result, textVariant, changes, isSpent, lostItem, foundItem, newItem, showsChances }) => [
     t("story.item_used", { step, item: itemName(item) }),
     ...(textVariant === null ? [] : [useText(item.id, result, textVariant)]),
-    ...[...changes.map(changeLine), ...(isSpent ? [t("story.item_spent")] : [])]
-      .map((line) => `  ${line}`),
+    ...[
+      ...changes.map(changeLine),
+      lostItem && t("scene.lost_item", { item: itemName(lostItem) }),
+      foundItem && t("scene.new_light", { item: itemName(foundItem) }),
+      showsChances && t("scene.shows_chances"),
+      newItem && t("scene.becomes", { item: itemName(newItem) }),
+      isSpent && !newItem && t("story.item_spent"),
+    ].filter(Boolean).map((line) => `  ${line}`),
+  ],
+  items_left: ({ step, items }) => [
+    t("story.items_left", { step }),
+    ...items.map((item) => `  ${t("story.left_item", { item: itemName(item) })}`),
   ],
   exit: ({ step }) => [t("story.exit", { step })],
   death: ({ cause }) => [t(`death.${cause}`)],
@@ -90,7 +100,7 @@ export function writeStory(journal, character, date) {
     "",
     `  ${t("story.summary", { steps: journal.steps, events })}`,
     `  ${resourceList({ health, sanity, food, gold })}`,
-    `  ${t("story.carries", { items: itemNames([...character.items, ...character.jewels]) })}`,
+    `  ${t("story.carries", { items: itemNames(character.belongings) })}`,
   ].join("\n");
   return `${[`${title}\n${date}`, ...chapters, ending].join("\n\n* * *\n\n")}\n`;
 }

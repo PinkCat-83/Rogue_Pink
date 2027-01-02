@@ -10,7 +10,7 @@
     "en": "Better not to ask whose bones they were."
   },
   "tier": 1,
-  "tags": ["jewel"],
+  "tags": ["jewel", "cursed"],
   "slot": "bracelet",
-  "effects": { "roll_bonus": { "strength": 1 } }
+  "effects": { "random_roll_bonus": { "amount": 1, "other_amount": -1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
 }

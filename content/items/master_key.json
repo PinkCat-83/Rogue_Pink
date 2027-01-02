@@ -1,0 +1,12 @@
+{
+  "id": "master_key",
+  "sprite": "master_key",
+  "name": {
+    "es": "llave maestra"
+  },
+  "tier": 4,
+  "tags": ["key"],
+  "max_uses": 1,
+  "open_chance": 100,
+  "found_tier_bonus": 1
+}

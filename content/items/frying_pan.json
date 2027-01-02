@@ -1,0 +1,16 @@
+{
+  "id": "frying_pan",
+  "sprite": "frying_pan",
+  "name": {
+    "es": "sartén"
+  },
+  "tier": 1,
+  "tags": ["blunt"],
+  "bonus": 1,
+  "max_uses": 3,
+  "usable": [
+    { "chance": 70, "food": [20, 25] },
+    { "chance": 30, "food": [-10, -5] }
+  ],
+  "effects": { "roll_bonus": { "strength": 1 } }
+}

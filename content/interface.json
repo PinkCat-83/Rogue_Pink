@@ -11,6 +11,14 @@
     "es": "Continuar partida",
     "en": "Continue game"
   },
+  "title.quick_start": {
+    "es": "Inicio rápido",
+    "en": "Quick start"
+  },
+  "title.load_failed": {
+    "es": "No se ha podido recuperar la partida guardada.",
+    "en": "The saved game could not be recovered."
+  },
   "title.back": {
     "es": "Volver al título",
     "en": "Back to the title"
@@ -134,6 +142,30 @@
   "explore.starving": {
     "es": "No te queda comida: cada paso te quita vida.",
     "en": "You are out of food: every step costs you health."
+  },
+  "explore.save": {
+    "es": "Guardar partida",
+    "en": "Save game"
+  },
+  "explore.saved": {
+    "es": "Partida guardada en este navegador.",
+    "en": "Game saved in this browser."
+  },
+  "explore.save_failed": {
+    "es": "Este navegador no permite guardar la partida. Si cierras la página, se perderá.",
+    "en": "This browser does not allow saving the game. If you close the page, it will be lost."
+  },
+  "replace.text": {
+    "es": "Ya tienes una partida guardada. Si empiezas otra, la perderás.",
+    "en": "You already have a saved game. If you start another one, you will lose it."
+  },
+  "replace.keep": {
+    "es": "Conservar la partida guardada",
+    "en": "Keep the saved game"
+  },
+  "replace.new": {
+    "es": "Empezar otra partida",
+    "en": "Start another game"
   },
   "explore.item_used": {
     "es": "Usas: {item} ({changes}).",
@@ -335,6 +367,26 @@
     "es": "Rasgos por elegir: {n}",
     "en": "Traits left to choose: {n}"
   },
+  "creator.colors": {
+    "es": "Colores",
+    "en": "Colors"
+  },
+  "creator.color.eyes": {
+    "es": "Ojos",
+    "en": "Eyes"
+  },
+  "creator.color.face": {
+    "es": "Cara",
+    "en": "Face"
+  },
+  "creator.color.clothes": {
+    "es": "Ropa",
+    "en": "Clothes"
+  },
+  "creator.color.details": {
+    "es": "Detalles",
+    "en": "Details"
+  },
   "creator.less": {
     "es": "Quitar un punto de {stat}",
     "en": "Take a point from {stat}"
@@ -443,6 +495,10 @@
     "es": "Luz",
     "en": "Light"
   },
+  "resource.light.description": {
+    "es": "Cuántas casillas ves a tu alrededor.",
+    "en": "How many tiles you can see around you."
+  },
   "sheet.resources": {
     "es": "Estado del personaje",
     "en": "Character status"
@@ -451,6 +507,26 @@
     "es": "Estadísticas",
     "en": "Stats"
   },
+  "sheet.base": {
+    "es": "Base",
+    "en": "Base"
+  },
+  "sheet.part": {
+    "es": "{name}: {amount}",
+    "en": "{name}: {amount}"
+  },
+  "sheet.at_limit": {
+    "es": "MÁX",
+    "en": "MAX"
+  },
+  "sheet.limit": {
+    "es": "Límite: {n}",
+    "en": "Limit: {n}"
+  },
+  "sheet.wasted": {
+    "es": "Sobrante sin efecto: {n}",
+    "en": "Over the limit, no effect: {n}"
+  },
   "sheet.traits": {
     "es": "Rasgos",
     "en": "Traits"
@@ -458,6 +534,14 @@
   "sheet.items": {
     "es": "Inventario ({n}/{max})",
     "en": "Inventory ({n}/{max})"
+  },
+  "sheet.backpack": {
+    "es": "Mochila",
+    "en": "Backpack"
+  },
+  "sheet.light": {
+    "es": "Luz",
+    "en": "Light"
   },
   "sheet.jewels": {
     "es": "Joyas",
@@ -471,6 +555,10 @@
     "es": "Nada",
     "en": "None"
   },
+  "item.with_stat": {
+    "es": "{item} de {stat}",
+    "en": "{item} of {stat}"
+  },
   "effect.usable": {
     "es": "Al usarlo: {changes}",
     "en": "When used: {changes}"
@@ -478,6 +566,26 @@
   "effect.unknown": {
     "es": "Efecto desconocido",
     "en": "Unknown effect"
+  },
+  "effect.random_stat": {
+    "es": "{amount} a un atributo al azar",
+    "en": "{amount} to a random stat"
+  },
+  "effect.other_random_stat": {
+    "es": "{amount} a otro atributo al azar",
+    "en": "{amount} to another random stat"
+  },
+  "effect.replaces_light": {
+    "es": "cambia tu luz por: {item}",
+    "en": "replaces your light with: {item}"
+  },
+  "effect.becomes": {
+    "es": "se convierte en: {item}",
+    "en": "turns into: {item}"
+  },
+  "effect.shows_chances": {
+    "es": "ves la probabilidad real de cada opción el resto de la partida",
+    "en": "you see the real chance of each option for the rest of the adventure"
   },
   "effect.range": {
     "es": "{min} a {max}",
@@ -487,9 +595,21 @@
     "es": "Un solo uso",
     "en": "Single use"
   },
+  "effect.spent_on_use": {
+    "es": "Si lo usas desde el inventario, desaparece aunque le queden usos",
+    "en": "If you use it from the inventory, it is gone even with uses left"
+  },
   "effect.bonus": {
-    "es": "{amount} a la tirada al usarlo",
-    "en": "{amount} to the roll when used"
+    "es": "{amount} a tiradas durante eventos compatibles",
+    "en": "{amount} to rolls during compatible events"
+  },
+  "effect.open_chance": {
+    "es": "{n} % de abrir una cerradura",
+    "en": "{n}% to open a lock"
+  },
+  "effect.found_tier_bonus": {
+    "es": "Lo que encuentres al abrir será mejor",
+    "en": "What you find inside will be better"
   },
   "effect.roll_bonus": {
     "es": "{amount} a las tiradas de {stat}",
@@ -543,6 +663,70 @@
     "es": "Nuevo personaje",
     "en": "New character"
   },
+  "category.sharp": {
+    "es": "Arma de corte",
+    "en": "Bladed weapon"
+  },
+  "category.blunt": {
+    "es": "Arma de impacto",
+    "en": "Blunt weapon"
+  },
+  "category.holy": {
+    "es": "Objeto sagrado",
+    "en": "Holy item"
+  },
+  "category.tool": {
+    "es": "Herramienta",
+    "en": "Tool"
+  },
+  "category.rope": {
+    "es": "Cuerda",
+    "en": "Rope"
+  },
+  "category.food": {
+    "es": "Comida",
+    "en": "Food"
+  },
+  "category.light": {
+    "es": "Luz",
+    "en": "Light"
+  },
+  "category.fire": {
+    "es": "Fuego",
+    "en": "Fire"
+  },
+  "category.jewel": {
+    "es": "Joya",
+    "en": "Jewel"
+  },
+  "category.potion": {
+    "es": "Poción",
+    "en": "Potion"
+  },
+  "category.book": {
+    "es": "Libro",
+    "en": "Book"
+  },
+  "category.wearable": {
+    "es": "Equipable",
+    "en": "Wearable"
+  },
+  "category.cursed": {
+    "es": "Objeto maldito",
+    "en": "Cursed item"
+  },
+  "category.key": {
+    "es": "Llave",
+    "en": "Key"
+  },
+  "slot.backpack": {
+    "es": "Mochila",
+    "en": "Backpack"
+  },
+  "slot.light": {
+    "es": "Luz",
+    "en": "Light"
+  },
   "slot.ring": {
     "es": "Anillo",
     "en": "Ring"
@@ -558,6 +742,10 @@
   "slot.necklace": {
     "es": "Collar",
     "en": "Necklace"
+  },
+  "risk.chance": {
+    "es": "{n} %",
+    "en": "{n}%"
   },
   "risk.confident": {
     "es": "Seguro de sí mismo",
@@ -583,6 +771,18 @@
     "es": "Continuar",
     "en": "Continue"
   },
+  "scene.pick_item": {
+    "es": "¿Qué quieres usar?",
+    "en": "What do you want to use?"
+  },
+  "scene.pick_any_item": {
+    "es": "¿Qué objeto eliges?",
+    "en": "Which item do you choose?"
+  },
+  "scene.pick_back": {
+    "es": "Elegir otra cosa",
+    "en": "Choose something else"
+  },
   "scene.missing_image": {
     "es": "Falta la imagen {file}",
     "en": "Missing image: {file}"
@@ -591,6 +791,18 @@
     "es": "Pierdes: {item}",
     "en": "Lost: {item}"
   },
+  "scene.new_light": {
+    "es": "Ahora te ilumina: {item}",
+    "en": "Now lighting your way: {item}"
+  },
+  "scene.becomes": {
+    "es": "Se convierte en: {item}",
+    "en": "It turns into: {item}"
+  },
+  "scene.shows_chances": {
+    "es": "Ahora ves la probabilidad real de cada opción",
+    "en": "You now see the real chance of each option"
+  },
   "scene.found_item": {
     "es": "Encuentras: {item}",
     "en": "Found: {item}"
@@ -598,6 +810,26 @@
   "scene.no_room": {
     "es": "No tienes sitio para esto: {item}. ¿Qué dejas atrás?",
     "en": "You have no room for this: {item}. What do you leave behind?"
+  },
+  "scene.one_light": {
+    "es": "Solo puedes llevar una luz y has encontrado otra: {item}. ¿Cuál dejas atrás?",
+    "en": "You can only carry one light and you have found another: {item}. Which one do you leave behind?"
+  },
+  "scene.one_backpack": {
+    "es": "Solo puedes llevar una mochila y has encontrado otra: {item}. ¿Cuál dejas atrás?",
+    "en": "You can only carry one backpack and you have found another: {item}. Which one do you leave behind?"
+  },
+  "scene.will_not_fit": {
+    "es": "objetos que no te cabrán: {n}",
+    "en": "items that will not fit: {n}"
+  },
+  "scene.too_many": {
+    "es": "Llevas más objetos de los que te caben. Te sobran: {n}. ¿Qué dejas atrás?",
+    "en": "You carry more items than you have room for. Too many by: {n}. What do you leave behind?"
+  },
+  "scene.too_many_use": {
+    "es": "Llevas más objetos de los que te caben. Te sobran: {n}. Puedes usar algo ahora o dejar algo atrás.",
+    "en": "You carry more items than you have room for. Too many by: {n}. You can use something now or leave something behind."
   },
   "scene.leave_item": {
     "es": "Dejar: {item}",
@@ -742,6 +974,10 @@
   "story.left_item": {
     "es": "Deja atrás: {item}",
     "en": "Leaves behind: {item}"
+  },
+  "story.items_left": {
+    "es": "Paso {step}. No le cabe todo lo que lleva.",
+    "en": "Step {step}. There is no room for everything."
   },
   "story.item_used": {
     "es": "Paso {step}. Usa: {item}.",

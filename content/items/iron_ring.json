@@ -1,0 +1,11 @@
+{
+  "id": "iron_ring",
+  "sprite": "iron_ring",
+  "name": {
+    "es": "anillo de hierro"
+  },
+  "tier": 1,
+  "tags": ["jewel"],
+  "slot": "ring",
+  "effects": { "random_roll_bonus": { "amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

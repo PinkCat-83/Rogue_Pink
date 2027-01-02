@@ -1,0 +1,36 @@
+{
+  "id": "book",
+  "sprite": "book",
+  "name": {
+    "es": "libro"
+  },
+  "tier": 1,
+  "tags": ["book"],
+  "bonus": 1,
+  "max_uses": 3,
+  "usable": [
+    {
+      "chance": 20,
+      "text": {
+        "es": "La lectura del libro te llena de ideas interesantes."
+      },
+      "intelligence": 1
+    },
+    {
+      "chance": 15,
+      "text": {
+        "es": "El libro contenía una historia muy interesante sobre un gato y sus crías en un futuro distópico con máquinas de vapor, lo que te ha hecho relajarte considerablemente."
+      },
+      "sanity": 1
+    },
+    {
+      "chance": 65,
+      "text": [
+        { "es": "El libro se hace añicos en tus manos, ha llegado su hora." },
+        { "es": "El libro sólo contenía garabatos infantiles." },
+        { "es": "El libro tenía sólo recetas de cocina." }
+      ]
+    }
+  ],
+  "spent_on_use": true
+}

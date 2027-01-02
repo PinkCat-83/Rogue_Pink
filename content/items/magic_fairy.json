@@ -1,0 +1,12 @@
+{
+  "id": "magic_fairy",
+  "sprite": "magic_fairy",
+  "name": {
+    "es": "hada mágica"
+  },
+  "tier": 4,
+  "tags": ["light", "holy"],
+  "slot": "light",
+  "max_uses": 2,
+  "effects": { "light_radius": 3, "random_roll_bonus": { "amount": 2, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

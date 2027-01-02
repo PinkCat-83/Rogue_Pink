@@ -1,0 +1,11 @@
+{
+  "id": "club",
+  "sprite": "club",
+  "name": {
+    "es": "cachiporra"
+  },
+  "tier": 1,
+  "tags": ["blunt"],
+  "bonus": 3,
+  "max_uses": 6
+}

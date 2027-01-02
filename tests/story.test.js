@@ -83,11 +83,15 @@ test("the story has every text, choice and change, in any language", () => {
   journal.add("item_used", {
     item: { id: "rope", variation: 0 }, isSpent: true, result: 1, textVariant: 1,
     changes: [{ resource: "health", amount: 35, total: 145 }, { resource: "strength", amount: -2, total: 3 }],
+    lostItem: { id: "knife", variation: 0 }, foundItem: { id: "torch", variation: 0 }, showsChances: true,
+  });
+  journal.add("item_used", {
+    item: { id: "torch", variation: 0 }, isSpent: true, result: 0, textVariant: null, changes: [], newItem: { id: "knife", variation: 0 },
   });
   journal.addExit();
   journal.add("death", { cause: "starved" });
   const character = {
-    name: "Alba", health: 0, sanity: 5, food: 0, gold: 0, isDead: true, items: [{ id: "torch" }], jewels: [],
+    name: "Alba", health: 0, sanity: 5, food: 0, gold: 0, isDead: true, belongings: [{ id: "torch" }],
   };
 
   for (const language of ["es", "en"]) {
@@ -107,6 +111,8 @@ test("the story has every text, choice and change, in any language", () => {
       t("scene.found_item", { item: `${item("torch")} −1` }),
       t("story.left_item", { item: item("rope") }), t("story.hunger_one", { step: 2 }),
       t("story.item_used", { step: 2, item: item("rope") }), t("story.item_spent"),
+      t("scene.lost_item", { item: item("knife") }), t("scene.new_light", { item: item("torch") }), t("scene.shows_chances"),
+      `${t("story.item_used", { step: 2, item: item("torch") })}\n  ${t("scene.becomes", { item: item("knife") })}\n\n`,
       t("story.change", { resource: t("resource.health"), amount: "+35", before: 110, after: 145 }),
       t("story.change", { resource: t("stat.strength"), amount: "−2", before: 5, after: 3 }), `Ouch (${language})`,
       t("story.exit", { step: 2 }), t("death.starved"),
@@ -123,7 +129,7 @@ test("the story has every text, choice and change, in any language", () => {
 test("the story of a character without a name uses the default one", () => {
   const journal = new Journal(10);
   journal.add("created", { name: "", gender: "other", stats: {}, traits: [], items: [], resources: {} });
-  const character = { name: "", items: [], jewels: [], health: 1, sanity: 1, food: 1, gold: 0, isDead: false };
+  const character = { name: "", belongings: [], health: 1, sanity: 1, food: 1, gold: 0, isDead: false };
   setLanguage("en");
   const story = writeStory(journal, character, "today");
   assert.ok(story.startsWith(t("story.title")));
@@ -146,9 +152,20 @@ test("the texts of an event can name the item it is about", () => {
     chosen: 0, outcome: "result", outcomeVariant: 0, changes: [], lostItem: item, foundItem: null,
   });
   setLanguage("en");
-  const character = { items: [], jewels: [], health: 1, sanity: 1, food: 1, gold: 0, isDead: false };
+  const character = { belongings: [], health: 1, sanity: 1, food: 1, gold: 0, isDead: false };
   const story = writeStory(journal, character, "today");
   for (const start of ["They want your", "- Give the", "Bye,"]) {
     assert.ok(story.includes(`${start} the knife (en) −1 (en)`), `${start}\n${story}`);
+  }
+});
+
+test("what is left behind out of an event is told", () => {
+  setLanguage("es");
+  const journal = new Journal(10);
+  journal.add("items_left", { items: [{ id: "rope", variation: 0 }, { id: "knife", variation: 1 }] });
+  const character = { name: "", health: 1, sanity: 1, food: 1, gold: 0, belongings: [] };
+  const story = writeStory(journal, character, "");
+  for (const name of ["the rope (es)", "the knife (es) +1"]) {
+    assert.ok(story.includes(t("story.left_item", { item: name })));
   }
 });

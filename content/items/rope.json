@@ -11,6 +11,6 @@
   },
   "tier": 1,
   "tags": ["rope"],
-  "bonus": 3,
-  "max_uses": 5
+  "bonus": 2,
+  "max_uses": 3
 }

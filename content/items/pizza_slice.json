@@ -1,0 +1,10 @@
+{
+  "id": "pizza_slice",
+  "sprite": "pizza_slice",
+  "name": {
+    "es": "porción de pizza"
+  },
+  "tier": 3,
+  "tags": ["food"],
+  "usable": { "food": [60, 65] }
+}

@@ -4,9 +4,15 @@
 import { NO_ICON } from "../core/events.js";
 import { Grid, keyOf } from "../core/grid.js";
 import { drawBricks } from "./bricks.js";
-import { drawSprite } from "./sprites.js";
+import {
+  CHARACTER, drawCharacter, FIRST_VIEW, PLAYER_CHARACTER, turnTo,
+} from "./character-views.js";
+import { drawShadows, shadowsOf } from "./shadows.js";
+import { drawSprite, drawTile, OBSTACLE_SPRITE } from "./sprites.js";
+import { imagesAt } from "./tiles.js";
+import { drawWallOutline } from "./wall-outline.js";
 
-// The green floor is temporary, to tell it apart from the background.
+// The ones of the walls and the floor are only seen while they have no images.
 const COLORS = { background: "#000000", wall: "#ffffff", floor: "#14602c", highlight: "#ff4fa3" };
 // Square under the mouse: whether the character can walk there.
 const POINTER_COLORS = { open: "#4dff88", blocked: "#ff3b3b" };
@@ -15,12 +21,16 @@ const WAY_COLOR = "77 255 136";
 const WAY_FILL = 0.25;
 const WAY_LINE = 0.8;
 const MAX_TILE_SIZE = 40;
+// Side of the images of the walls and the floor, in pixels.
+const TILE_IMAGE_SIDE = 8;
 // Tiles across the screen, besides the lit ones, when following the character.
 const CLOSE_UP_MARGIN = 1;
 // The camera does not get any closer than with this light radius.
 const MIN_CLOSE_UP_RADIUS = 2;
 const ZOOM_MS = 1400;
 const WALK_MS = 130;
+// How high the character hops in each step, in tiles.
+const HOP_HEIGHT = 0.15;
 
 const lerp = (from, to, amount) => from + (to - from) * amount;
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - ((2 - 2 * t) ** 3) / 2);
@@ -32,11 +42,16 @@ export class MapView {
     this.floor = null;
     this.stepCount = 0;
     this.grid = new Grid();
+    this.shadows = [];
+    // Images of the walls, the floor and the obstacles: the tiles of the floor.
+    this.tiles = {};
     this.showPath = false;
     // Whether the tiles where the character can walk are lit up while exploring.
     this.lightsWay = false;
     // While exploring: { exploration, from, zoomStart, walkStart }.
     this.walk = null;
+    // Where the character looks: the name of a direction.
+    this.facing = FIRST_VIEW;
     this.frame = null;
     // Position of the mouse on the page, or null when it is not over the map.
     this.pointer = null;
@@ -63,6 +78,7 @@ export class MapView {
     for (const step of this.floor.steps.slice(0, stepCount)) {
       for (const { x, y, ...properties } of step.tiles) this.grid.set(x, y, properties);
     }
+    this.shadows = shadowsOf([...this.grid.tiles.values()], (x, y) => this.grid.has(x, y));
     this.draw();
   }
 
@@ -72,6 +88,7 @@ export class MapView {
   // Without `zoomsIn` it starts close up, so the floor is not given away.
   startExploring(exploration, animate, zoomsIn) {
     const now = performance.now();
+    this.facing = FIRST_VIEW;
     this.walk = {
       exploration,
       animate,
@@ -84,6 +101,12 @@ export class MapView {
 
   stopExploring() {
     this.walk = null;
+    this.draw();
+  }
+
+  // Call when the character tries to move, even if something blocks the way.
+  turn(direction) {
+    this.facing = turnTo(PLAYER_CHARACTER, this.facing, direction);
     this.draw();
   }
 
@@ -135,7 +158,10 @@ export class MapView {
     const overview = { x: this.left + this.columns / 2, y: this.top + this.rows / 2, size };
     if (!character) return overview;
     const radius = Math.max(MIN_CLOSE_UP_RADIUS, this.walk.exploration.lightRadius);
-    const closeUp = Math.min(width, height) / (radius * 2 + 1 + CLOSE_UP_MARGIN);
+    const fitting = Math.min(width, height) / (radius * 2 + 1 + CLOSE_UP_MARGIN);
+    // With images, a whole number of times their size, so all their pixels look the same.
+    const closeUp = this.tiles.wall || this.tiles.floor
+      ? Math.floor(fitting / TILE_IMAGE_SIDE) * TILE_IMAGE_SIDE || fitting : fitting;
     const eased = easeInOut(zoom);
     const current = size * (closeUp / size) ** eased;
     // The character travels to the center in step with the growing size.
@@ -177,18 +203,48 @@ export class MapView {
       context.fillStyle = color;
       context.fillRect(toX(x), toY(y), toX(x + 1) - toX(x), toY(y + 1) - toY(y));
     };
+    // Returns false if that place has no images.
+    const drawImages = (kind, tile) => {
+      const names = imagesAt(this.tiles, kind, tile, floor.seed);
+      const left = toX(tile.x);
+      const top = toY(tile.y);
+      for (const name of names) {
+        drawTile(context, name, left, top, toX(tile.x + 1) - left, toY(tile.y + 1) - top);
+      }
+      return names.length > 0;
+    };
     const margin = size * 0.12;
     // Steps in size would be seen while the camera moves in.
     const limit = walk && zoom < 1 ? null : size;
     const drawFeature = (name, x, y) =>
       drawSprite(context, name, toX(x) + margin, toY(y) + margin, size - margin * 2, limit);
+    const drawPlayer = (character, view, x, y) => drawCharacter(
+      context, character, view, toX(x) + margin, toY(y) + margin, size - margin * 2, limit,
+    );
 
     const tiles = [...grid.tiles.values()];
     const walls = grid.walls();
-    for (const wall of walls) fillTile(wall, COLORS.wall);
+    for (const wall of walls) {
+      // Under an image there is only the black background, in case it has transparent parts.
+      if (!this.tiles.wall) fillTile(wall, COLORS.wall);
+      drawImages("wall", wall);
+    }
+    drawWallOutline(context, walls, toX, toY);
     for (const tile of tiles) {
-      fillTile(tile, COLORS.floor);
-      drawBricks(context, tile, toX, toY, size);
+      if (!this.tiles.floor) {
+        fillTile(tile, COLORS.floor);
+        drawBricks(context, tile, toX, toY, size);
+      }
+      drawImages("floor", tile);
+    }
+    // Under the character and everything that is on the floor. The one of the character does not
+    // go up when it hops.
+    if (walk) {
+      const { shadowDarkness, characterShadowDarkness } = walk.exploration;
+      drawShadows(
+        context, this.shadows, shadowDarkness * zoom,
+        character, characterShadowDarkness * zoom, toX, toY, size,
+      );
     }
     if (!walk) this.drawNewestPiece(fillTile, toX, toY, size);
 
@@ -199,11 +255,16 @@ export class MapView {
         context.fillStyle = COLORS.highlight;
         context.fillRect(toX(x) + shift, toY(y) + shift, dot, dot);
       }
+      if (feature === "obstacle" && drawImages("obstacle", { x, y })) continue;
       // While exploring, the character has left the starting tile.
       const isGone = walk && (feature === "start" || walk.exploration.isFinished(x, y));
       // Until the light reaches it, nobody knows which event waits on a tile.
       const icon = feature === "event" ? walk?.exploration.eventAt(x, y)?.icon : null;
-      if (feature && !isGone && icon !== NO_ICON) drawFeature(icon ?? feature, x, y);
+      if (feature === "start") {
+        if (!isGone) drawPlayer(CHARACTER, FIRST_VIEW, x, y);
+      } else if (feature && !isGone && icon !== NO_ICON) {
+        drawFeature(icon ?? (feature === "obstacle" ? OBSTACLE_SPRITE : feature), x, y);
+      }
     }
 
     if (!walk) return;
@@ -217,7 +278,9 @@ export class MapView {
       if (darkness > 0) fillTile(tile, `rgb(0 0 0 / ${darkness})`);
     }
     if (this.lightsWay) this.drawWay(tiles, toX, toY, size, zoom, step);
-    drawFeature("start", character.x, character.y);
+    // Up and down again in each step, while the camera stays level.
+    const hop = Math.sin(Math.PI * step) * HOP_HEIGHT;
+    drawPlayer(PLAYER_CHARACTER, this.facing, character.x, character.y - hop);
     if (this.pointer) this.drawPointer(toX, toY, size);
     if (zoom < 1 || step < 1) this.frame = requestAnimationFrame(() => this.draw());
   }
@@ -228,14 +291,16 @@ export class MapView {
     const { exploration, from } = this.walk;
     const { position } = exploration;
     const reachable = exploration.reachable();
-    const isInSight = (x, y, place) => Number(exploration.darknessAt(x, y, place) < 1);
+    // The tiles at the sides of the character can be walked to even without light.
+    const isInSight = (x, y, place) => Number(exploration.darknessAt(x, y, place) < 1
+      || Math.abs(x - place.x) + Math.abs(y - place.y) === 1);
     const line = Math.max(1, Math.round(size / 24));
     // Leaves a gap between tiles, so each one is seen as a place to tap.
     const inset = Math.max(1, Math.round(size / 16));
     context.lineWidth = line;
     for (const { x, y } of tiles) {
       if (!reachable.has(keyOf(x, y)) || (x === position.x && y === position.y)) continue;
-      const strength = lerp(isInSight(x, y, from), isInSight(x, y), step) * zoom;
+      const strength = lerp(isInSight(x, y, from), isInSight(x, y, position), step) * zoom;
       if (strength === 0) continue;
       const left = toX(x) + inset;
       const top = toY(y) + inset;

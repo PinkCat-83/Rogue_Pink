@@ -23,6 +23,7 @@
     },
     {
       "id": "bet_blood",
+      "attribute_option": true,
       "label": {
         "es": "Apostar tu sangre",
         "en": "Bet your blood"
@@ -68,6 +69,7 @@
     },
     {
       "id": "cheat",
+      "attribute_option": true,
       "label": {
         "es": "Hacer trampas",
         "en": "Cheat"
@@ -91,6 +93,7 @@
     },
     {
       "id": "chat",
+      "attribute_option": true,
       "label": {
         "es": "Darle conversación",
         "en": "Make conversation"

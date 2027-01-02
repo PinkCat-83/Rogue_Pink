@@ -1,0 +1,25 @@
+{
+  "id": "cursed_book",
+  "sprite": "cursed_book",
+  "name": {
+    "es": "libro maldito"
+  },
+  "tier": 4,
+  "tags": ["book", "cursed"],
+  "bonus": 3,
+  "max_uses": 1,
+  "usable": [
+    {
+      "chance": 75,
+      "random_stats": { "raise": 2, "lower": 1 },
+      "replaces_light": "torch"
+    },
+    {
+      "chance": 25,
+      "random_stats": { "raise": 1, "lower": 1 },
+      "replaces_light": "torch"
+    }
+  ],
+  "spent_on_use": true,
+  "effects": { "light_radius": -1 }
+}

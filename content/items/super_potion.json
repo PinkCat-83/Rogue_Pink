@@ -1,0 +1,10 @@
+{
+  "id": "super_potion",
+  "sprite": "super_potion",
+  "name": {
+    "es": "súper poción"
+  },
+  "tier": 4,
+  "tags": ["potion"],
+  "usable": { "health": [70, 100] }
+}

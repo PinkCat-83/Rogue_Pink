@@ -1,0 +1,11 @@
+{
+  "id": "bismuth_necklace",
+  "sprite": "bismuth_necklace",
+  "name": {
+    "es": "collar de bismuto"
+  },
+  "tier": 4,
+  "tags": ["jewel"],
+  "slot": "necklace",
+  "effects": { "roll_bonus": { "luck": 1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

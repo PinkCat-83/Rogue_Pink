@@ -1,0 +1,11 @@
+{
+  "id": "golden_necklace",
+  "sprite": "golden_necklace",
+  "name": {
+    "es": "collar de oro"
+  },
+  "tier": 3,
+  "tags": ["jewel"],
+  "slot": "necklace",
+  "effects": { "light_radius": 1, "random_roll_bonus": { "amount": 2, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

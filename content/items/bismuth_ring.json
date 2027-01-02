@@ -1,0 +1,11 @@
+{
+  "id": "bismuth_ring",
+  "sprite": "bismuth_ring",
+  "name": {
+    "es": "anillo de bismuto"
+  },
+  "tier": 4,
+  "tags": ["jewel"],
+  "slot": "ring",
+  "effects": { "roll_bonus": { "intelligence": 1 }, "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

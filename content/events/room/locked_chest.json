@@ -22,6 +22,7 @@
     },
     {
       "id": "force_lid",
+      "attribute_option": true,
       "label": {
         "es": "Forzar la tapa",
         "en": "Force the lid"
@@ -40,10 +41,38 @@
           "en": "The lid does not budge. Your shoulder does."
         },
         "health": -10
-      }
+      },
+      "with_item": [
+        {
+          "id": "use_tool",
+          "tag": "tool",
+          "label": {
+            "es": "Usar una herramienta ({item})",
+            "en": "Use a tool ({item})"
+          },
+          "difficulty": 8,
+          "success": {
+            "text": {
+              "es": "La cerradura salta por los aires.",
+              "en": "The lock flies off."
+            },
+            "gold": 10,
+            "loot": "loot_1",
+            "lose_item_chance": 0.1
+          },
+          "failure": {
+            "text": {
+              "es": "Resbala una y otra vez. Acabas por rendirte.",
+              "en": "It slips again and again. In the end, you give up."
+            },
+            "lose_item_chance": 0.4
+          }
+        }
+      ]
     },
     {
       "id": "pick_lock",
+      "attribute_option": true,
       "label": {
         "es": "Hurgar en la cerradura",
         "en": "Fiddle with the lock"
@@ -63,31 +92,6 @@
           "en": "A needle springs from the lock and pierces your finger."
         },
         "health": -15
-      }
-    },
-    {
-      "id": "use_tool",
-      "label": {
-        "es": "Usar una herramienta ({item})",
-        "en": "Use a tool ({item})"
-      },
-      "requires": { "tag": "tool" },
-      "roll": { "stat": "strength", "difficulty": 8 },
-      "success": {
-        "text": {
-          "es": "La cerradura salta por los aires.",
-          "en": "The lock flies off."
-        },
-        "gold": 10,
-        "loot": "loot_1",
-        "lose_item_chance": 0.1
-      },
-      "failure": {
-        "text": {
-          "es": "Resbala una y otra vez. Acabas por rendirte.",
-          "en": "It slips again and again. In the end, you give up."
-        },
-        "lose_item_chance": 0.4
       }
     }
   ]

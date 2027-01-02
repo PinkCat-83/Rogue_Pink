@@ -55,6 +55,7 @@
     },
     {
       "id": "charm",
+      "attribute_option": true,
       "label": {
         "es": "Ganarte su simpatía",
         "en": "Win them over"
@@ -77,6 +78,7 @@
     },
     {
       "id": "steal",
+      "attribute_option": true,
       "label": {
         "es": "Robarle",
         "en": "Steal"

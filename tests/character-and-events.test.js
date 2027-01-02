@@ -1,17 +1,22 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Character, GENDERS, isValidCreation, randomCreation } from "../js/core/character.js";
+import { Character, GENDERS, isValidCreation, randomCreation, toNote } from "../js/core/character.js";
 import {
-  canHappen, drawOrder, isActive, NO_ICON, offerOptions, pickEvent, pickEventItem, resolveOption, returnEvent,
-  shuffleOffers, successChance, validateEvent, validateLoot, validateTiers,
+  canHappen, drawOrder, NO_ICON, offerOptions, pickEvent, pickEventItem, playableOptions, resolveOption, returnEvent,
+  shuffleOffers, startEvent, successChance, validateChains, validateEvent, validateKeys, validateLoot,
+  validateRandomBonuses, validateTiers,
 } from "../js/core/events.js";
 import { Exploration } from "../js/core/exploration.js";
 import { isUseful, useItem, validateUsable } from "../js/core/item-use.js";
+import { Journal } from "../js/core/journal.js";
 import { Rng } from "../js/core/rng.js";
+import { applyItem, leaveExtraItems, playEvents } from "../js/ui/event-player.js";
 import { addInterfaceTexts, LANGUAGES } from "../js/ui/i18n.js";
-import { effectLines } from "../js/ui/item-texts.js";
+import { effectLines, itemDetails, usableText } from "../js/ui/item-texts.js";
+import { CHARACTER } from "../js/ui/character-views.js";
 import { GAME_SPRITES, pathsByName } from "../js/ui/sprites.js";
+import { tileImages } from "../js/ui/tiles.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../content/${path}`, import.meta.url)));
 const settings = read("settings/character.json");
@@ -20,8 +25,27 @@ const items = read("items/index.json").map((id) => read(`items/${id}.json`));
 const catalog = { traits: read("traits.json"), items, loot: read("loot.json") };
 const events = Object.entries(read("events/index.json")).flatMap(([place, ids]) =>
   ids.map((id) => ({ ...read(`events/${place}/${id}.json`), place })));
-const zombie = events.find((event) => event.id === "zombie_attack");
-const optionOf = (id) => zombie.options.find((option) => option.id === id);
+// Made up here, so changing the events of the game does not break the tests.
+const words = { es: "Hola", en: "Hello" };
+const written = (more = {}) => ({ label: words, success: { text: words }, failure: { text: words }, ...more });
+const zombie = {
+  id: "zombie", place: "both", min_floor: 1, options: [
+    { id: "do_nothing", result: { health: -30, sanity: -1 } },
+    {
+      id: "use_fists", attribute_option: true, roll: { stat: "strength", difficulty: 9 }, ...written(),
+      with_item: [{
+        id: "use_blade", tag: "sharp", ...written({ success: { text: words, gold: 5, lose_item_chance: 0.1 }, failure: { text: words, lose_item_chance: 0.3 } }),
+      }],
+    },
+    {
+      id: "outwit", attribute_option: true, roll: { stat: "intelligence", difficulty: 9 }, ...written(),
+      with_item: [{ id: "use_holy", tag: "holy", difficulty: 8, ...written() }],
+    },
+  ],
+};
+const optionOf = (id) => playableOptions(zombie).find((option) => option.id === id);
+// An offer with the first item that fits, as it is resolved.
+const choose = ({ option, uses }, index = 0) => ({ option, item: uses[index].item });
 
 const stats = { strength: 2, agility: 5, intelligence: 3, charisma: 3, luck: 0 };
 // Always starts with the same items and food, so changing the ones of the game does not break the tests.
@@ -137,6 +161,18 @@ test("no trait is repeated, and the game can tell what each one does", () => {
   assert.deepEqual(linesOf("religious"), ["+1 a la cordura máxima"]);
 });
 
+test("the details of an item tell its category and when its bonus counts", () => {
+  addInterfaceTexts(read("interface.json"));
+  const texts = read("interface.json");
+  for (const { id, tags = [] } of items) {
+    for (const tag of tags) assert.ok(texts[`category.${tag}`], `${id}: ${tag} has no text`);
+  }
+  const { category, lines } = itemDetails({ id: "test", tags: ["sharp"], bonus: 3 });
+  assert.equal(category, "Arma de corte");
+  assert.deepEqual(lines, ["+3 a tiradas durante eventos compatibles"]);
+  assert.equal(itemDetails({ id: "test" }).category, "");
+});
+
 test("the inventory and the jewels have limited room", () => {
   const character = create();
   while (character.addItem("rusty_knife"));
@@ -165,7 +201,7 @@ test("the risk of an option goes from nearly impossible to confident", () => {
   const levels = [];
   for (let difficulty = bonus + 10; difficulty >= bonus + 2; difficulty--) {
     event.options[0].roll.difficulty = difficulty;
-    const [{ option, risk }] = offerOptions(event, 1, character, rules, new Rng(1));
+    const [{ option, uses: [{ risk }] }] = offerOptions(event, 1, character, rules);
     levels.push([successChance(option, null, character, rules), risk]);
   }
   assert.deepEqual(levels, [
@@ -179,22 +215,26 @@ test("the risk of an option goes from nearly impossible to confident", () => {
 
 test("options that need a missing item are hidden", () => {
   const ids = (character) =>
-    offerOptions(zombie, 1, character, rules, new Rng(1)).map(({ option }) => option.id);
-  assert.deepEqual(ids(create()), ["do_nothing", "use_fists", "use_holy", "use_blade"]);
-  assert.deepEqual(ids(create(undefined, { starting_items: [] })), ["do_nothing", "use_fists"]);
+    offerOptions(zombie, 1, character, rules).map(({ option }) => option.id);
+  assert.deepEqual(ids(create()), ["do_nothing", "use_blade", "use_holy"]);
+  assert.deepEqual(ids(create(undefined, { starting_items: ["rusty_knife"] })), ["do_nothing", "use_blade", "outwit"]);
+  assert.deepEqual(ids(create(undefined, { starting_items: [] })), ["do_nothing", "use_fists", "outwit"]);
+  // With an item, the difficulty is its own or, without it, the one of the attribute.
+  assert.deepEqual(["use_blade", "use_holy"].map((id) => optionOf(id).roll), [
+    { stat: "strength", difficulty: 9 }, { stat: "intelligence", difficulty: 8 }]);
 });
 
 test("outcomes change the character and may cost the item", () => {
   const character = create();
-  const choose = (id, rng) => resolveOption(
-    offerOptions(zombie, 1, character, rules, rng).find(({ option }) => option.id === id),
+  const play = (id, rng) => resolveOption(
+    choose(offerOptions(zombie, 1, character, rules).find(({ option }) => option.id === id)),
     character, rules, rng,
   );
-  assert.equal(choose("do_nothing", fixedRng(1)).outcome, "result");
+  assert.equal(play("do_nothing", fixedRng(1)).outcome, "result");
   assert.deepEqual([character.health, character.sanity], [120, 4]);
-  assert.equal(choose("use_blade", fixedRng(10)).outcome, "success");
+  assert.equal(play("use_blade", fixedRng(10)).outcome, "success");
   assert.deepEqual([character.gold, character.items.length], [5, 2]);
-  assert.equal(choose("use_blade", fixedRng(1, true)).lostItem.id, "rusty_knife");
+  assert.equal(play("use_blade", fixedRng(1, true)).lostItem.id, "rusty_knife");
   assert.equal(character.items.length, 1);
 });
 
@@ -202,7 +242,7 @@ test("an item disappears after its last use, even if the event keeps it", () => 
   const character = create();
   const option = { id: "x", roll: { stat: "luck", difficulty: 1 }, success: {}, failure: {} };
   const [knife] = character.itemsWithTag("sharp");
-  for (let i = 0; i < 9; i++) {
+  while (knife.usesLeft > 1) {
     assert.equal(resolveOption({ option, item: knife }, character, rules, fixedRng(5)).lostItem, null);
   }
   assert.equal(resolveOption({ option, item: knife }, character, rules, fixedRng(5)).lostItem, knife);
@@ -283,7 +323,7 @@ test("each outcome tells whether a persistent event is removed from the map", ()
 });
 
 test("events only happen where they belong", () => {
-  const all = ["corridor", "room", "both", "floor_change"].map((place) => ({ id: place, place, min_floor: 1 }));
+  const all = ["corridor", "room", "both", "floor_change", "chained"].map((place) => ({ id: place, place, min_floor: 1 }));
   const found = (place) => {
     const timesSeen = new Map();
     const rng = new Rng(1);
@@ -292,6 +332,55 @@ test("events only happen where they belong", () => {
   assert.deepEqual(found("corridor"), new Set(["corridor", "both"]));
   assert.deepEqual(found("room"), new Set(["room", "both"]));
   assert.deepEqual(found("floor_change"), new Set(["floor_change"]));
+});
+
+// An event where doing nothing starts `first` and rolling, `success` or `failure`.
+const linked = (id, first, { success, failure, ...more } = {}) => ({
+  id,
+  place: "chained",
+  min_floor: 1,
+  options: [
+    { id: "do_nothing", result: { starts_event: first } },
+    { id: "try", roll: { stat: "luck", difficulty: 5 }, success: { starts_event: success }, failure: { starts_event: failure }, ...more },
+  ],
+});
+
+test("an outcome can start another event", () => {
+  const [, option] = linked("door", undefined, { failure: "guard" }).options;
+  const startedOn = (face) => resolveOption({ option, item: null }, create(), rules, fixedRng(face)).startedId;
+  assert.equal(startedOn(rules.always_succeeds_on), null);
+  assert.equal(startedOn(rules.always_fails_on), "guard");
+
+  const all = [linked("guard"), { ...linked("thief"), picks_item: "any" }];
+  const start = (id, character = create()) => startEvent(all, id, character, new Rng(1))?.id ?? null;
+  assert.deepEqual([start("guard"), start("thief")], ["guard", "thief"]);
+  assert.equal(start("thief", create(undefined, { starting_items: [] })), null);
+
+  const problems = (value) => {
+    const event = structuredClone(zombie);
+    event.options.find(({ id }) => id === "do_nothing").result.starts_event = value;
+    return validateEvent(event, settings.stats, catalog).length;
+  };
+  assert.deepEqual([undefined, "guard", true, null].map(problems), [0, 0, 1, 1]);
+});
+
+test("an event started above its first floor is not easier", () => {
+  const event = { ...linked("guard"), min_floor: 5 };
+  assert.deepEqual([1, 4, 5, 6].map((floor) =>
+    offerOptions(event, floor, create(), rules)[1].option.roll.difficulty), [5, 5, 5, 6]);
+});
+
+test("events that start unknown events, or that never end, are reported", () => {
+  const both = (id) => ({ success: id, failure: id });
+  assert.deepEqual(validateChains([linked("a", "b"), linked("b", "a")]), []);
+  // The only way out of the first one is through the second one.
+  assert.deepEqual(validateChains([linked("a", "b", both("b")), linked("b", "a", { success: "a" })]), []);
+  assert.deepEqual(validateChains([linked("a", "a", { success: "a" })]), []);
+  assert.deepEqual(validateChains([linked("a", "lost")]), ["a: do_nothing: unknown event lost"]);
+  assert.equal(validateChains([linked("a", "a", both("a"))]).length, 1);
+  assert.equal(validateChains([linked("a", "b", both("a")), linked("b", "a", both("a"))]).length, 2);
+  // The player may not have what the way out needs.
+  assert.equal(validateChains([linked("a", "a", { requires: { gold: 5 } })]).length, 1);
 });
 
 test("options are shuffled, but doing nothing is always the first", () => {
@@ -306,13 +395,15 @@ test("options are shuffled, but doing nothing is always the first", () => {
   assert.equal(orders.size, 6);
 });
 
-// An event with an attribute option for each of these stats and these specific options.
-const drawnEvent = (statsOn, specific, more = {}) => ({
+// An event with an attribute option for each stat, but only the ones of `writtenStats` have their
+// texts, and these specific options. `withItem` is { stat: the categories that it admits }.
+const drawnEvent = (writtenStats, specific, { withItem = {}, ...more } = {}) => ({
   id: "test", place: "room", min_floor: 1, ...more, options: [
     { id: "do_nothing", result: {} },
     ...Object.keys(stats).map((stat) => ({
-      id: stat, attribute_option: true, ...(!statsOn.includes(stat) && { active: false }),
-      roll: { stat, difficulty: 6 }, success: {}, failure: {},
+      id: stat, attribute_option: true, roll: { stat, difficulty: 6 },
+      ...(writtenStats.includes(stat) ? written() : { label: {}, success: { text: {} }, failure: { text: {} } }),
+      ...(withItem[stat] && { with_item: withItem[stat].map((tag) => ({ id: `${stat}_${tag}`, tag, ...written() })) }),
     })),
     ...specific.map(([id, requires]) => ({ id, ...(requires && { requires }), result: {} })),
   ],
@@ -320,11 +411,11 @@ const drawnEvent = (statsOn, specific, more = {}) => ({
 // The ids that are offered with each seed.
 const draws = (event, character, count = 500) => Array.from({ length: count }, (_, seed) => {
   const rng = new Rng(seed);
-  return offerOptions(drawOrder(event, rng), 1, character, rules, rng).map(({ option }) => option.id);
+  return offerOptions(drawOrder(event, rng), 1, character, rules).map(({ option }) => option.id);
 });
 const allStats = Object.keys(stats);
 
-test("an event with attribute options offers doing nothing, 2 of them and 2 specific ones", () => {
+test("without items to use, an event offers doing nothing, 2 attributes and 2 specific options", () => {
   const event = drawnEvent(["strength", "agility", "luck"], [["a"], ["b"], ["c"], ["d"], ["e"], ["f"]]);
   assert.deepEqual(validateEvent(event, settings.stats, catalog), []);
   const count = {};
@@ -335,7 +426,7 @@ test("an event with attribute options offers doing nothing, 2 of them and 2 spec
     assert.equal(ids.filter((id) => allStats.includes(id)).length, 2);
     for (const id of ids) count[id] = (count[id] ?? 0) + 1;
   }
-  // The ones that are turned off never come out, and the rest are equally likely.
+  // The ones without texts never come out, and the rest are equally likely.
   assert.deepEqual(Object.keys(count).sort(),
     ["a", "agility", "b", "c", "d", "do_nothing", "e", "f", "luck", "strength"]);
   for (const id of ["strength", "agility", "luck"]) assert.ok(Math.abs(count[id] / 3000 - 2 / 3) < 0.04, id);
@@ -346,57 +437,93 @@ test("an event with few options offers the ones there are", () => {
   for (const ids of draws(drawnEvent(["luck"], [["a"]]), create(), 20)) {
     assert.deepEqual([...ids].sort(), ["a", "do_nothing", "luck"]);
   }
-  // Without attribute options that are turned on, nothing is drawn.
-  const specific = ["a", "b", "c", "d", "e"].map((id) => [id]);
-  for (const ids of draws(drawnEvent([], specific), create(), 20)) assert.equal(ids.length, 6);
+  assert.equal(draws(drawnEvent([], [["a"], ["b"], ["c"]]), create(), 1)[0].length, 3);
 });
 
-test("an option whose item is carried always comes out, and what cannot be chosen never does", () => {
+test("every option that uses a carried item comes out, and the rest depend on how many there are", () => {
+  // The items that are carried, the ones of the options and how many attributes come out without item.
+  const check = (starting_items, withItem, expected, without) => {
+    const used = expected.map((id) => id.split("_")[0]);
+    const seen = new Set();
+    for (const ids of draws(drawnEvent(allStats, [["a"], ["b"], ["c"]], { withItem }), create(undefined, { starting_items }), 200)) {
+      assert.deepEqual(ids.filter((id) => id.includes("_") && id !== "do_nothing").sort(), expected);
+      const attributes = ids.filter((id) => allStats.includes(id));
+      assert.equal(attributes.length, without);
+      attributes.forEach((id) => seen.add(id));
+      assert.equal(ids.filter((id) => ["a", "b", "c"].includes(id)).length, 2);
+    }
+    // An attribute that uses an item does not come out without it, and any other can.
+    assert.deepEqual([...seen].sort(), without === 0 ? [] : allStats.filter((stat) => !used.includes(stat)).sort());
+  };
+  const sharp = ["sharp"];
+  check(["torch"], { agility: sharp }, [], 2);
+  check(["rusty_knife"], { agility: sharp }, ["agility_sharp"], 2);
+  check(["rusty_knife", "torch"], { agility: sharp, luck: ["fire"] }, ["agility_sharp", "luck_fire"], 1);
+  // Each category of the same attribute has its own option.
+  check(["rusty_knife", "torch"], { agility: ["sharp", "fire"] }, ["agility_fire", "agility_sharp"], 1);
+  check(["rusty_knife"], Object.fromEntries(allStats.map((stat) => [stat, sharp])), allStats.map((stat) => `${stat}_sharp`).sort(), 0);
+});
+
+test("several items for the same option are a single one, and the player chooses among them", () => {
+  const event = drawnEvent(allStats, [["cut", { tag: "sharp" }]], { withItem: { agility: ["sharp"] } });
+  const character = create(undefined, { starting_items: ["rusty_knife", "hatchet", "torch"] });
+  const offers = offerOptions(event, 1, character, rules);
+  for (const id of ["agility_sharp", "cut"]) {
+    const [offer, ...others] = offers.filter(({ option }) => option.id === id);
+    assert.equal(others.length, 0);
+    assert.deepEqual(offer.uses.map(({ item }) => item.id), ["rusty_knife", "hatchet"]);
+  }
+  // Only the chosen one wears out, and each one has its own risk.
+  const strong = offers.find(({ option }) => option.id === "agility_sharp");
+  const [knife, hatchet] = strong.uses.map(({ item }) => item);
+  const uses = [knife.usesLeft, hatchet.usesLeft];
+  resolveOption(choose(strong, 1), character, rules, fixedRng(5));
+  assert.deepEqual([knife.usesLeft, hatchet.usesLeft], [uses[0], uses[1] - 1]);
+  const hard = structuredClone(event);
+  hard.options.find(({ id }) => id === "agility").roll.difficulty = stats.agility + 11 + knife.bonus;
+  const risky = offerOptions(hard, 1, create(["tidy", "stoic"], { starting_items: ["rusty_knife", "hatchet"] }), rules)
+    .find(({ option }) => option.id === "agility_sharp");
+  assert.deepEqual(risky.uses.map(({ risk }) => risk), ["nearly_impossible", "nearly_impossible"]);
+  hard.options.find(({ id }) => id === "agility").roll.difficulty -= 1;
+  const [first, second] = offerOptions(hard, 1, create(["tidy", "stoic"], { starting_items: ["rusty_knife", "hatchet"] }), rules)
+    .find(({ option }) => option.id === "agility_sharp").uses;
+  assert.deepEqual([first.risk, second.risk], ["nearly_impossible", "desperate"]);
+});
+
+test("a specific option is drawn among the ones whose item or gold the character has", () => {
   // The character carries something sharp and something holy, and no gold.
-  const event = drawnEvent(allStats, [
-    ["a"], ["b"], ["c"], ["blade", { tag: "sharp" }], ["climb", { tag: "rope" }], ["pay", { gold: 5 }],
-  ]);
+  const event = drawnEvent(allStats, [["a"], ["b"], ["blade", { tag: "sharp" }], ["climb", { tag: "rope" }], ["pay", { gold: 5 }]]);
   const character = create();
-  const seen = new Set();
-  for (const ids of draws(event, character)) {
-    assert.ok(ids.includes("blade") && ids.length === 5);
-    ids.forEach((id) => seen.add(id));
-  }
-  assert.ok(!seen.has("climb") && !seen.has("pay") && ["a", "b", "c"].every((id) => seen.has(id)));
-  // Having the gold only lets the option into the draw.
+  const seen = new Set(draws(event, character).flat());
+  assert.ok(!seen.has("climb") && !seen.has("pay") && ["a", "b", "blade"].every((id) => seen.has(id)));
   character.gold = 5;
-  const paid = draws(event, character).filter((ids) => ids.includes("pay")).length;
-  assert.ok(paid > 75 && paid < 175, `${paid} times`);
+  assert.ok(draws(event, character).flat().includes("pay"));
 });
 
-test("with items for more than 2 options, 2 of them are drawn", () => {
-  const event = drawnEvent(["luck"], [
-    ["a"], ["blade", { tag: "sharp" }], ["pray", { tag: "holy" }], ["burn", { tag: "fire" }],
-  ]);
-  const character = create();
-  character.addItem("torch");
-  const seen = new Set();
-  for (const ids of draws(event, character)) {
-    assert.equal(ids.length, 4);
-    assert.ok(!ids.includes("a"));
-    ids.forEach((id) => seen.add(id));
-  }
-  assert.deepEqual([...seen].sort(), ["blade", "burn", "do_nothing", "luck", "pray"]);
+test("an attribute can have texts only with an item", () => {
+  const event = drawnEvent(["luck"], [], { withItem: { strength: ["sharp", "rope"] } });
+  assert.deepEqual(validateEvent(event, settings.stats, catalog), []);
+  assert.deepEqual(draws(event, create(), 1)[0].sort(), ["do_nothing", "luck", "strength_sharp"]);
+  assert.deepEqual(draws(event, create(undefined, { starting_items: [] }), 1)[0].sort(), ["do_nothing", "luck"]);
+  // One without all of its texts does not come out.
+  event.options.find(({ id }) => id === "strength").with_item[0].failure.text = [words, {}];
+  assert.deepEqual(draws(event, create(), 1)[0].sort(), ["do_nothing", "luck"]);
 });
 
 test("a persistent event offers the same options on every visit, unless what is carried changes", () => {
-  const event = drawnEvent(allStats, [["a"], ["b"], ["c"], ["climb", { tag: "rope" }]], { persistent_event: true });
+  const event = drawnEvent(allStats, [["a"], ["b"], ["c"]], { persistent_event: true, withItem: { luck: ["rope"] } });
   for (let seed = 0; seed < 50; seed++) {
     const rng = new Rng(seed);
     const character = create();
     const drawn = drawOrder(event, rng);
-    const visit = () => offerOptions(drawn, 1, character, rules, rng).map(({ option }) => option.id).sort();
+    const visit = () => offerOptions(drawn, 1, character, rules).map(({ option }) => option.id).sort();
     const first = visit();
     for (let i = 0; i < 5; i++) assert.deepEqual(visit(), first);
     character.addItem("rope");
     const withRope = visit();
-    assert.ok(withRope.includes("climb"));
-    assert.deepEqual(withRope.filter((id) => allStats.includes(id)), first.filter((id) => allStats.includes(id)));
+    assert.ok(withRope.includes("luck_rope") && !withRope.includes("luck"));
+    // The rest stay, but luck, if it had come out, leaves its place to the next one.
+    assert.ok(first.filter((id) => id !== "luck").every((id) => withRope.includes(id)));
     character.removeItem(character.items.at(-1));
     assert.deepEqual(visit(), first);
   }
@@ -416,13 +543,24 @@ test("mistakes in attribute options are reported", () => {
   assert.equal(problems(nothing, ["luck"], []), 0);
   assert.equal(problems(nothing, [], []), 1);
   assert.equal(problems(nothing, ["luck"], many), 0);
-  assert.equal(problems(nothing, [], many), 1);
+  assert.equal(problems(nothing, [], many), 0);
   assert.equal(problems(({ luck }) => { luck.roll.stat = "strength"; }), 1);
   assert.equal(problems(({ luck }) => { luck.requires = { gold: 5 }; }), 1);
   assert.equal(problems(({ luck }) => { delete luck.roll; luck.result = {}; }), 1);
-  assert.equal(problems(({ luck }) => { luck.active = "yes"; }), 1);
-  assert.equal(problems(({ a }) => { a.active = false; }, ["luck"], [["a"], ["b"]]), 1);
-  // One that is turned off may be half written.
+  const admit = (...versions) => ({ luck }) => { luck.with_item = versions; };
+  const blade = { id: "blade", tag: "sharp", ...written() };
+  assert.equal(problems(admit(blade)), 0);
+  assert.equal(problems(admit({ ...blade, tag: "nope" })), 1);
+  // Jewels are worn, not carried.
+  assert.equal(problems(admit({ ...blade, tag: "jewel" })), 1);
+  assert.equal(problems(admit(blade, { ...blade, id: "other" })), 1);
+  assert.equal(problems(admit({ ...blade, id: undefined })), 1);
+  assert.equal(problems(admit({ ...blade, id: "a" })), 1);
+  assert.equal(problems(admit({ ...blade, requires: { gold: 5 } })), 1);
+  assert.equal(problems(admit({ ...blade, difficulty: "8" })), 1);
+  assert.equal(problems(admit({ ...blade, success: { text: words, foood: 5 } })), 1);
+  assert.equal(problems(({ a }) => { a.with_item = [blade]; }), 1);
+  // One without its texts may be half made.
   assert.equal(problems(({ strength }) => { delete strength.success; }), 0);
 });
 
@@ -444,7 +582,7 @@ test("an item can be traded for a different one, and is not used by the event", 
   const event = {
     place: "room", min_floor: 1, picks_item: "any", options: [
       { id: "do_nothing", result: {} },
-      { id: "trade", result: { lose_item_chance: 1, gain_item: ["torch", { tag: "rope" }, { tag: "sharp" }] } },
+      { id: "trade", result: { lose_item_chance: 1, gain_item: ["crowbar", { tag: "rope" }, { tag: "sharp" }] } },
       { id: "steal", roll: { stat: "luck", difficulty: 5 }, success: {}, failure: {} },
     ],
   };
@@ -452,26 +590,26 @@ test("an item can be traded for a different one, and is not used by the event", 
   const found = new Set();
   for (let seed = 0; seed < 100; seed++) {
     const character = create();
-    character.addItem("torch");
-    const torch = character.items.at(-1);
-    const uses = torch.usesLeft;
-    const [nothing, trade, steal] = offerOptions(event, 1, character, rules, new Rng(seed));
+    character.addItem("crowbar");
+    const crowbar = character.items.at(-1);
+    const uses = crowbar.usesLeft;
+    const [nothing, trade, steal] = offerOptions(event, 1, character, rules);
     // Neither helps with the roll nor wears out.
-    assert.equal(steal.item, null);
-    resolveOption(steal, character, rules, new Rng(seed), torch);
-    resolveOption(nothing, character, rules, new Rng(seed), torch);
-    assert.equal(torch.usesLeft, uses);
-    const { lostItem, foundItem } = resolveOption(trade, character, rules, new Rng(seed), torch);
-    assert.equal(lostItem, torch);
-    assert.ok(!character.items.includes(torch));
+    assert.deepEqual(steal.uses.map(({ item }) => item), [null]);
+    resolveOption(choose(steal), character, rules, new Rng(seed), crowbar);
+    resolveOption(choose(nothing), character, rules, new Rng(seed), crowbar);
+    assert.equal(crowbar.usesLeft, uses);
+    const { lostItem, foundItem } = resolveOption(choose(trade), character, rules, new Rng(seed), crowbar);
+    assert.equal(lostItem, crowbar);
+    assert.ok(!character.items.includes(crowbar));
     found.add(foundItem.id);
   }
-  assert.ok(!found.has("torch") && found.has("rope") && found.has("rusty_knife"), [...found].join());
+  assert.ok(!found.has("crowbar") && found.has("rope") && found.has("rusty_knife"), [...found].join());
 });
 
 test("mistakes in the item of an event are reported", () => {
   const problems = (more) => validateEvent({ ...zombie, ...more }, settings.stats, catalog).length;
-  const options = zombie.options.filter(({ requires }) => !requires?.tag);
+  const options = zombie.options.map(({ with_item, ...option }) => option);
   assert.equal(problems({ options, picks_item: "any" }), 0);
   assert.equal(problems({ options, picks_item: "nope" }), 1);
   // Jewels are worn, not carried.
@@ -496,7 +634,7 @@ test("events get harder every two floors, by 5 at most", () => {
     options: [{ id: "fight", roll: { stat: "strength", difficulty: 8 }, success: {}, failure: {} }],
   };
   const difficultyOn = (floor) =>
-    offerOptions(event, floor, create(), rules, new Rng(1))[0].option.roll.difficulty;
+    offerOptions(event, floor, create(), rules)[0].option.roll.difficulty;
   assert.deepEqual(
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(difficultyOn), [8, 9, 9, 10, 10, 11, 11, 12, 12, 13],
   );
@@ -512,15 +650,15 @@ test("rolls are harder below the first floor of the event", () => {
     ],
   };
   const character = create();
-  const fightOn = (floor) => offerOptions(event, floor, character, rules, new Rng(1))[1];
+  const fightOn = (floor) => offerOptions(event, floor, character, rules)[1];
   assert.deepEqual(
     [4, 5, 6, 7, 10].map((floor) => fightOn(floor).option.roll.difficulty), [6, 7, 7, 8, 9],
   );
   // What the player is told counts the extra difficulty, and so does the roll.
-  assert.notEqual(fightOn(4).risk, fightOn(10).risk);
+  assert.notEqual(fightOn(4).uses[0].risk, fightOn(10).uses[0].risk);
   const face = 6 - character.rollBonus("strength");
   const outcomeOn = (floor) =>
-    resolveOption(fightOn(floor), character, rules, fixedRng(face)).outcome;
+    resolveOption(choose(fightOn(floor)), character, rules, fixedRng(face)).outcome;
   assert.deepEqual([outcomeOn(4), outcomeOn(5)], ["success", "failure"]);
   assert.equal(event.options[1].roll.difficulty, 6);
 });
@@ -528,9 +666,9 @@ test("rolls are harder below the first floor of the event", () => {
 test("options that cost gold are hidden without it", () => {
   const event = { options: [{ id: "buy", requires: { gold: 5 }, result: { gold: -5 } }] };
   const character = create();
-  assert.equal(offerOptions(event, 1, character, rules, new Rng(1)).length, 0);
+  assert.equal(offerOptions(event, 1, character, rules).length, 0);
   character.change("gold", 5);
-  assert.equal(offerOptions(event, 1, character, rules, new Rng(1)).length, 1);
+  assert.equal(offerOptions(event, 1, character, rules).length, 1);
 });
 
 test("found items are taken only if they fit", () => {
@@ -538,28 +676,109 @@ test("found items are taken only if they fit", () => {
     resolveOption({ option: { result: { gain_item: [id] } }, item: null }, character, rules, new Rng(1));
   const character = create();
   for (let i = 0; i < 3; i++) assert.equal(find(character, "rope").hasRoom, true);
-  assert.deepEqual([find(character, "torch").hasRoom, character.items.length], [false, 5]);
-  assert.equal(character.rivalsOf("torch").length, 5);
+  assert.deepEqual([find(character, "crowbar").hasRoom, character.items.length], [false, 5]);
+  assert.equal(character.rivalsOf("crowbar").length, 5);
   // Used up to make room for a new item, which keeps the uses that it has left.
-  const found = character.makeItem("torch");
+  const found = character.makeItem("crowbar");
   found.usesLeft = 1;
   assert.equal(character.placeItem(found), false);
   character.removeItem(character.items[0]);
   assert.equal(character.placeItem(found), true);
   assert.equal(character.items.at(-1).usesLeft, 1);
-  assert.equal(find(character, "copper_ring").hasRoom, true);
+  character.catalog = { ...catalog, items: [{ id: "ring", slot: "ring", effects: { roll_bonus: { luck: 1 } } }] };
+  assert.equal(find(character, "ring").hasRoom, true);
   assert.equal(character.rollBonus("luck"), stats.luck + 1);
   character.removeItem(character.jewels[0]);
   assert.equal(character.rollBonus("luck"), stats.luck);
 });
 
+const randomRing = (bonus, effects = {}) =>
+  ({ id: "ring", slot: "ring", effects: { random_roll_bonus: bonus, ...effects } });
+
+test("a jewel can raise a stat drawn when it is found, always by the same amount", () => {
+  const ring = randomRing({ amount: 2, stats: ["luck", "strength"] }, { light_radius: 1, roll_bonus: { luck: 1 } });
+  const rng = new Rng(1);
+  const count = { luck: 0, strength: 0 };
+  for (let i = 0; i < 1000; i++) {
+    const character = create();
+    character.catalog = { ...catalog, items: [ring] };
+    const agility = character.rollBonus("agility");
+    const { foundItem } = resolveOption({ option: { result: { gain_item: ["ring"] } }, item: null }, character, rules, rng);
+    const { stat } = foundItem;
+    count[stat]++;
+    assert.equal(character.jewels[0].stat, stat);
+    assert.equal(character.rollBonus("luck"), stats.luck + (stat === "luck" ? 3 : 1));
+    assert.equal(character.rollBonus("strength"), stats.strength + (stat === "strength" ? 2 : 0));
+    assert.equal(character.rollBonus("agility"), agility);
+    assert.equal(character.jewels[0].effects.light_radius, 1);
+  }
+  assert.ok(Math.min(count.luck, count.strength) > 430, JSON.stringify(count));
+  // The file is not changed.
+  assert.deepEqual(ring.effects.roll_bonus, { luck: 1 });
+});
+
+test("the name of a jewel tells its random stat", () => {
+  const interfaceTexts = read("interface.json");
+  addInterfaceTexts({ ...interfaceTexts, "item.ring": { es: "anillo" } });
+  const character = create();
+  character.catalog = { ...catalog, items: [randomRing({ amount: 1, stats: ["luck", "strength"] })] };
+  const { title, lines } = itemDetails(character.makeItem("ring", 0, "strength"));
+  assert.deepEqual([title, lines], ["Anillo de fuerza", ["+1 a las tiradas de fuerza"]]);
+});
+
+test("a jewel can change two stats, which are never the same one", () => {
+  const make = (other_amount) => {
+    const character = create();
+    character.catalog = { ...catalog, items: [randomRing({ amount: 2, other_amount, stats: settings.stats })] };
+    return character;
+  };
+  const rng = new Rng(1);
+  const pairs = new Set();
+  for (let i = 0; i < 500; i++) {
+    const character = make(1);
+    const { foundItem } = resolveOption({ option: { result: { gain_item: ["ring"] } }, item: null }, character, rules, rng);
+    const { stat, otherStat } = foundItem;
+    pairs.add(`${stat} ${otherStat}`);
+    assert.deepEqual(character.jewels[0].effects.roll_bonus, { [stat]: 2, [otherStat]: 1 });
+    assert.deepEqual(toNote(character.jewels[0]), foundItem);
+  }
+  assert.equal(pairs.size, settings.stats.length * (settings.stats.length - 1));
+  // What goes down is not in the name.
+  addInterfaceTexts({ ...read("interface.json"), "item.ring": { es: "anillo" } });
+  const named = (other_amount, other) => itemDetails(make(other_amount).makeItem("ring", 0, "strength", other));
+  assert.equal(named(1, "luck").title, "Anillo de fuerza y suerte");
+  assert.equal(named(1, "intelligence").title, "Anillo de fuerza e inteligencia");
+  const { title, lines } = named(-1, "luck");
+  assert.deepEqual([title, lines], ["Anillo de fuerza", ["+2 a las tiradas de fuerza", "−1 a las tiradas de suerte"]]);
+  // Without the stats, or with the same one twice, it gets two different ones anyway.
+  assert.deepEqual(make(-1).makeItem("ring").effects.roll_bonus, { strength: 2, agility: -1 });
+  assert.deepEqual(make(-1).makeItem("ring", 0, "luck", "luck").effects.roll_bonus, { luck: 2, strength: -1 });
+});
+
+test("mistakes in the random stat of an item are reported", () => {
+  const problems = (bonus) => validateRandomBonuses([randomRing(bonus)], settings.stats).length;
+  assert.equal(problems({ amount: 1, stats: ["luck", "strength"] }), 0);
+  assert.equal(problems({ amount: 0, stats: ["luck"] }), 1);
+  assert.equal(problems({ stats: ["luck", "luck"] }), 2);
+  assert.equal(problems({ amount: 1, stats: [] }), 1);
+  assert.equal(problems({ amount: 1, stats: ["beauty"] }), 1);
+  assert.equal(problems(null), 2);
+  assert.equal(problems({ amount: 1, other_amount: -1, stats: ["luck", "strength"] }), 0);
+  assert.equal(problems({ amount: 1, other_amount: 0, stats: ["luck", "strength"] }), 1);
+  assert.equal(problems({ amount: -1, other_amount: 1, stats: ["luck", "strength"] }), 1);
+  assert.equal(problems({ amount: 1, other_amount: 1, stats: ["luck"] }), 1);
+  assert.deepEqual(validateRandomBonuses(items, settings.stats), []);
+});
+
 test("a category gives any of its items, and can be mixed with single items", () => {
-  const sharp = catalog.items.filter(({ tags }) => tags?.includes("sharp")).map(({ id }) => id);
+  const sharp = catalog.items.filter((item) => item.tags?.includes("sharp") && !item.only_by_name).map(({ id }) => id);
+  // With every tier as likely, so the rarest items come out too.
+  const even = { ...rules, tiers: rules.tiers.map((tier) => ({ ...tier, weight: 1 })) };
   const found = (gainItem) => {
     const rng = new Rng(1);
     const option = { result: { gain_item: gainItem } };
     return Array.from({ length: 300 }, () =>
-      resolveOption({ option, item: null }, create(), rules, rng).foundItem.id);
+      resolveOption({ option, item: null }, create(), even, rng).foundItem.id);
   };
   assert.ok(sharp.length > 1);
   assert.deepEqual(new Set(found({ tag: "sharp" })), new Set(sharp));
@@ -600,6 +819,7 @@ const potionItems = [
   { id: "potion", usable: { health: [30, 40] } },
   { id: "flask", max_uses: 2, usable: { health: 10, sanity: -1 } },
   { id: "poison", usable: { health: -500 } },
+  { id: "tome", tags: ["book"], max_uses: 2, usable: { luck: 1 }, spent_on_use: true },
 ];
 const createWith = (id) => {
   const character = create(undefined, { starting_items: [] });
@@ -627,6 +847,20 @@ test("a usable item changes resources and is gone after its last use", () => {
   assert.deepEqual([character.health, character.sanity, item.usesLeft], [110, 4, 1]);
   assert.equal(useItem(item, character, rng).isSpent, true);
   assert.equal(character.items.length, 0);
+});
+
+test("an item with spent_on_use is gone when it is used, even with uses left", () => {
+  const { character, item } = createWith("tome");
+  assert.equal(item.usesLeft, 2);
+  const { changes, isSpent } = useItem(item, character, new Rng("tome"));
+  assert.deepEqual([isSpent, item.usesLeft, character.items.length], [true, 0, 0]);
+  assert.deepEqual(changes.map(({ resource, amount }) => [resource, amount]), [["luck", 1]]);
+});
+
+test("events take only one use of an item with spent_on_use", () => {
+  const { character, item } = createWith("tome");
+  resolveOption({ option: { id: "read", result: {} }, item }, character, rules, new Rng(1));
+  assert.deepEqual([item.usesLeft, character.items.length], [1, 1]);
 });
 
 test("a usable item is useful only if something it gives is not full", () => {
@@ -678,14 +912,243 @@ test("an item with several results gives one of them, following their chances", 
 test("mistakes in usable items are reported", () => {
   assert.deepEqual(validateUsable([...catalog.items, ...potionItems], settings.stats), []);
   for (const usable of [true, null, {}, [5], { health: [40, 30] }, { health: "5" }, { healht: 5 },
-    { chance: 5, health: 5 }, [{ health: 5 }], [{ chance: 60, luck: 1 }, { chance: 60, luck: 1 }], [{ chance: 5, luk: 1 }]]) {
+    { chance: 5, health: 5 }, [{ health: 5 }], [{ chance: 60, luck: 1 }, { chance: 60, luck: 1 }], [{ chance: 5, luk: 1 }],
+    { random_stats: {} }, { random_stats: { raise: -1 } }, { random_stats: { up: 1 } }, { random_stats: 2 },
+    { replaces_light: "x" }, { replaces_light: "none" }, { shows_chances: false }, { becomes: "y" }]) {
     assert.equal(validateUsable([{ id: "x", usable }], settings.stats).length, 1, JSON.stringify(usable));
   }
+  for (const item of [{ usable: { luck: 1 }, spent_on_use: 1 }, { spent_on_use: true }]) {
+    assert.equal(validateUsable([{ id: "x", ...item }], settings.stats).length, 1, JSON.stringify(item));
+  }
+});
+
+test("using an item can raise a random stat and lower another one, never the same", () => {
+  const rng = new Rng("random stats");
+  const seen = { raised: new Set(), lowered: new Set() };
+  for (let i = 0; i < 300; i++) {
+    const character = create();
+    const { changes } = useItem({ usable: { random_stats: { raise: 2, lower: 1 } }, usesLeft: 1 }, character, rng);
+    // They follow the order of the stats.
+    const [raised, lowered] = [...changes].sort((a, b) => b.amount - a.amount);
+    assert.deepEqual([changes.length, raised.amount, lowered.amount], [2, 2, -1]);
+    assert.equal(raised.total, stats[raised.resource] + 2);
+    seen.raised.add(raised.resource);
+    seen.lowered.add(lowered.resource);
+  }
+  assert.equal(seen.raised.size, 5);
+  // Luck is 0 already, so it is never the one that goes down.
+  assert.deepEqual([...seen.lowered].sort(), ["agility", "charisma", "intelligence", "strength"]);
+  const character = create();
+  for (const stat of Object.keys(stats)) character.change(stat, -9);
+  assert.deepEqual(useItem({ usable: { random_stats: { lower: 1 } }, usesLeft: 1 }, character, rng).changes, []);
+});
+
+test("using an item can change the light for a new torch, even without any", () => {
+  const lantern = { id: "lantern", slot: "light", effects: { light_radius: 2 }, usable: { replaces_light: "torch" }, max_uses: 3 };
+  const book = { usable: { replaces_light: "torch" }, usesLeft: 1 };
+  const withLight = (id) => {
+    const character = create();
+    character.catalog = { ...catalog, items: [...items, lantern] };
+    if (id) character.addItem(id);
+    return character;
+  };
+  const fullUses = items.find(({ id }) => id === "torch").max_uses;
+  for (const id of ["lantern", "torch", null]) {
+    const character = withLight(id);
+    const before = character.lightSource;
+    if (before) before.usesLeft = 1;
+    assert.equal(isUseful(book, character), true);
+    const { lostItem, foundItem } = useItem({ ...book }, character, new Rng(1));
+    assert.deepEqual([lostItem, foundItem], [before, { id: "torch", variation: 0 }]);
+    assert.deepEqual([character.lightSource.id, character.lightSource.usesLeft], ["torch", fullUses]);
+  }
+  // The light source can be the item that is used.
+  const character = withLight("lantern");
+  assert.equal(useItem(character.lightSource, character, new Rng(1)).lostItem.id, "lantern");
+  assert.equal(character.lightSource.id, "torch");
+});
+
+test("using an item can show the real chances for the rest of the adventure", async () => {
+  const character = create();
+  const game = { ...gameWith(character, null), showsRisk: true };
+  const hintsOf = async (more = {}) => {
+    const scene = answering(0, 0);
+    await playEvents(zombie, { ...game, scene, offer: () => [zombie.options[0], optionOf("use_fists")].map((option) => ({
+      option, uses: option.roll ? [0.7, 0.4].map((chance) => ({ item: null, risk: "risky", chance })) : [{ item: null, risk: null, chance: null }],
+    })), ...more });
+    return scene.asked[0].choices.map(({ hint }) => hint);
+  };
+  assert.deepEqual(await hintsOf(), ["", "Arriesgado"]);
+  const item = { id: "rope", usable: { shows_chances: true }, usesLeft: 1 };
+  assert.equal(isUseful(item, character), true);
+  assert.equal(applyItem(item, game).scene.notes.length, 0);
+  assert.equal(character.seesChances, true);
+  assert.deepEqual(await hintsOf(), ["", "40 % – 70 %"]);
+  // Turning the risk off on the title screen also hides them.
+  assert.deepEqual(await hintsOf({ showsRisk: false }), [null, null]);
+  // Once is enough.
+  assert.equal(isUseful(item, character), false);
+  assert.equal(useItem({ ...item, usesLeft: 1 }, character, new Rng(1)).showsChances, false);
+  // The chance that is shown is the one of the roll.
+  for (const { option, uses } of offerOptions(zombie, 1, character, rules)) {
+    for (const { item: used, chance } of uses) {
+      assert.equal(chance, option.roll ? successChance(option, used, character, rules) : null);
+    }
+  }
+});
+
+test("the effects of using an item go with the chances of its results", () => {
+  const all = { health: 42, food: 42, gold: 42 };
+  const answers = [{ chance: 90, ...all }, { chance: 10, ...all, shows_chances: true }];
+  const light = { replaces_light: "torch" };
+  const cursed = [
+    { chance: 75, ...light, random_stats: { raise: 2, lower: 1 } },
+    { chance: 25, ...light, random_stats: { raise: 1, lower: 1 } },
+  ];
+  const catalogItems = [...items, { id: "answers", usable: answers }, { id: "cursed", usable: cursed }];
+  assert.deepEqual(validateUsable(catalogItems, settings.stats), []);
+  const rng = new Rng("books");
+  let shown = 0;
+  let raisedByTwo = 0;
+  for (let i = 0; i < 2000; i++) {
+    const reader = create();
+    shown += useItem({ usable: answers, usesLeft: 1 }, reader, rng).showsChances;
+    assert.equal(reader.gold, 42);
+    const unlucky = create();
+    const { changes } = useItem({ usable: cursed, usesLeft: 1 }, unlucky, rng);
+    assert.equal(unlucky.lightSource.id, "torch");
+    raisedByTwo += changes.some(({ amount }) => amount === 2);
+  }
+  assert.ok(Math.abs(shown / 2000 - 0.1) < 0.03, `${shown} times shown`);
+  assert.ok(Math.abs(raisedByTwo / 2000 - 0.75) < 0.04, `${raisedByTwo} times 2`);
+});
+
+const splinter = [{ chance: 80, becomes: "spike" }];
+const convertible = [
+  { id: "spike", tags: ["sharp"], tier: 1, bonus: 2, max_uses: 15, only_by_name: true },
+  { id: "cross", tags: ["holy"], tier: 3, max_uses: 6, usable: splinter, spent_on_use: true },
+  { id: "sturdy_cross", tags: ["holy"], tier: 3, max_uses: 6, usable: splinter },
+  { id: "relic", usable: { becomes: "odd_ring" }, max_uses: 3 },
+  { id: "odd_ring", slot: "ring", tags: ["jewel"], effects: { random_roll_bonus: { amount: 1, stats: ["luck", "agility"] } } },
+  { id: "pebble" },
+];
+const withConvertible = (startingItems, more = {}) => new Character(
+  { ...testSettings, inventory_slots: 3, jewel_slots: { ring: 1 }, starting_items: startingItems, ...more },
+  { ...catalog, items: convertible }, { gender: "other", stats, traits: ["natural_beauty", "athletic"] }, 2,
+);
+const idsOf = (list) => list.map(({ id }) => id);
+
+test("using an item can turn it into another one, which takes its place", () => {
+  assert.deepEqual(validateUsable(convertible, settings.stats), []);
+  const rng = new Rng("cross");
+  const use = (id) => {
+    const character = withConvertible(["pebble", id, "pebble"]);
+    const item = character.items[1];
+    assert.equal(isUseful(item, character), true);
+    return { character, item, ...useItem(item, character, rng) };
+  };
+  let turned = 0;
+  for (let i = 0; i < 2000; i++) {
+    const { character, newItem, isSpent, hasRoom } = use("cross");
+    assert.deepEqual([isSpent, hasRoom], [true, true]);
+    assert.deepEqual(idsOf(character.items), newItem ? ["pebble", "spike", "pebble"] : ["pebble", "pebble"]);
+    if (!newItem) continue;
+    turned++;
+    assert.equal(character.items[1], newItem);
+    assert.deepEqual([newItem.usesLeft, newItem.bonus, newItem.variation], [15, 2, 0]);
+  }
+  assert.ok(Math.abs(turned / 2000 - 0.8) < 0.04, `${turned} times a spike`);
+  // Without spent_on_use, only one use is gone when it does not work.
+  const tries = Array.from({ length: 50 }, () => use("sturdy_cross"));
+  for (const { item, newItem, isSpent } of tries) assert.deepEqual([isSpent, item.usesLeft], newItem ? [true, 0] : [false, 5]);
+  assert.equal(new Set(tries.map(({ newItem }) => newItem === null)).size, 2);
+});
+
+test("an item can turn into a jewel, with a random stat, and the player chooses if there is no room", async () => {
+  const drawn = new Set();
+  for (let seed = 0; seed < 30; seed++) {
+    const character = withConvertible(["relic"]);
+    const { newItem, hasRoom } = useItem(character.items[0], character, new Rng(seed));
+    assert.deepEqual([hasRoom, character.items, character.jewels], [true, [], [newItem]]);
+    drawn.add(newItem.stat);
+  }
+  assert.deepEqual([...drawn].sort(), ["agility", "luck"]);
+
+  const leave = async (answer) => {
+    const character = withConvertible(["relic", "odd_ring", "pebble"]);
+    const [worn] = character.jewels;
+    const game = gameWith(character, answering(answer));
+    const { unplacedItem } = applyItem(character.items[0], game);
+    const left = await leaveExtraItems(undefined, game, unplacedItem);
+    assert.deepEqual([idsOf(left), idsOf(character.items), character.jewels.length], [["odd_ring"], ["pebble"], 1]);
+    return character.jewels[0] === worn;
+  };
+  // The new one is the first of the list.
+  assert.deepEqual([await leave(0), await leave(1)], [true, false]);
+});
+
+test("a found item that does not fit can turn into another one", async () => {
+  const event = { id: "shrine", options: [{ id: "do_nothing", result: { gain_item: ["relic"] } }] };
+  const play = async (startingItems, ...answers) => {
+    const character = withConvertible(startingItems, { inventory_slots: 1 });
+    const game = gameWith(character, answering(0, 0, ...answers));
+    assert.equal(await playEvents(event, game), null);
+    return { character, left: idsOf(game.journal.entries[0].leftItems) };
+  };
+  // Using the found one: the ring goes to its place.
+  const worn = await play(["pebble"], 0, 0);
+  assert.deepEqual([idsOf(worn.character.items), idsOf(worn.character.jewels), worn.left], [["pebble"], ["odd_ring"], []]);
+  // There is a ring already, so one of them is left.
+  const full = await play(["pebble", "odd_ring"], 0, 0, 1);
+  assert.deepEqual([idsOf(full.character.items), full.character.jewels.length, full.left], [["pebble"], 1, ["odd_ring"]]);
+  // Using the carried one makes room for the found one, and then the ring needs its own.
+  const both = await play(["relic", "odd_ring"], 1, 0, 1);
+  assert.deepEqual([idsOf(both.character.items), both.character.jewels.length, both.left], [["relic"], 1, ["odd_ring"]]);
+});
+
+test("an item with only_by_name is never found by its category", () => {
+  const blade = { id: "blade", tags: ["sharp"], tier: 1 };
+  const key = { id: "great_key", tags: ["key"], open_chance: 100, found_tier_bonus: 1, max_uses: 1 };
+  const great = { id: "great_spike", tags: ["sharp"], tier: 2, only_by_name: true };
+  const found = (gainItem, { list = [...convertible, blade, great, key], item = null, seed = 1 } = {}) => {
+    const character = withConvertible([]);
+    character.catalog = { ...catalog, items: list };
+    const option = { ...(item && { roll: {} }), result: { gain_item: gainItem }, success: { gain_item: gainItem } };
+    return resolveOption({ option, item }, character, rules, new Rng(seed)).foundItem?.id;
+  };
+  assert.deepEqual([...new Set(Array.from({ length: 50 }, (_, seed) => found([{ tag: "sharp" }], { seed })))], ["blade"]);
+  assert.equal(found([{ tag: "sharp" }], { list: convertible }), undefined);
+  // A key that raises the tier does not reach it either.
+  assert.equal(found([{ tag: "sharp" }], { item: { ...key, usesLeft: 1 } }), "blade");
+  assert.equal(found(["spike"]), "spike");
+  // Once carried, it is like any other of its category.
+  assert.deepEqual(idsOf(withConvertible(["spike"]).itemsWithTag("sharp")), ["spike"]);
+  assert.deepEqual(validateTiers(convertible, rules), []);
+  assert.equal(validateTiers([{ id: "x", only_by_name: 1 }], rules).length, 1);
+});
+
+test("the tooltip and the message of an item tell its effects", () => {
+  addInterfaceTexts(read("interface.json"));
+  const usable = { luck: 1, random_stats: { raise: 2, lower: 1 }, replaces_light: "torch", shows_chances: true };
+  const text = usableText({ usable });
+  for (const part of ["+1 suerte", "+2 a un atributo al azar", "−1 a otro atributo al azar", "cambia tu luz por", "probabilidad real"]) {
+    assert.ok(text.includes(part), text);
+  }
+  assert.equal(usableText({ usable: { becomes: "rope" } }), "se convierte en: item.rope");
+  assert.equal(usableText({ usable: { random_stats: { lower: 1 } } }), "−1 a un atributo al azar");
+  const character = create();
+  character.addItem("torch");
+  let summary;
+  const game = { ...gameWith(character, null), onItemUsed: (write) => { summary = write(); } };
+  applyItem({ id: "rope", variation: 0, usable, usesLeft: 1 }, game);
+  for (const part of ["pierdes: ", "ahora te ilumina: ", "ahora ves la probabilidad"]) assert.ok(summary.includes(part), summary);
+  const [{ lostItem, foundItem, showsChances }] = game.journal.entries;
+  assert.deepEqual([lostItem, foundItem, showsChances], [{ id: "torch", variation: 0 }, { id: "torch", variation: 0 }, true]);
 });
 
 test("the starting items exist and fit in the inventory", () => {
   const character = create(["athletic", "natural_beauty"], { starting_items: settings.starting_items });
-  assert.equal(character.items.length + character.jewels.length, settings.starting_items.length);
+  assert.equal(character.belongings.length, settings.starting_items.length);
 });
 
 test("every item has a known tier", () => {
@@ -728,6 +1191,81 @@ test("a predefined loot follows its chances, ranges and tiers", () => {
   assert.deepEqual(found, new Set(["crowbar", "knife", "axe"]));
 });
 
+// Made up here, so changing the keys of the game does not break the tests.
+const keyItems = [
+  { id: "dull_key", tags: ["key"], max_uses: 1, open_chance: 75 },
+  { id: "key", tags: ["key"], max_uses: 2, open_chance: 100 },
+  { id: "great_key", tags: ["key"], max_uses: 1, open_chance: 100, found_tier_bonus: 1 },
+  ...[1, 2, 4].map((tier) => ({ id: `sword_${tier}`, tags: ["sharp"], tier })),
+];
+const withKeys = (id) => {
+  const character = create(undefined, { starting_items: [], inventory_slots: 50 });
+  character.catalog = { ...catalog, items: keyItems };
+  character.addItem(id);
+  return character;
+};
+const keyOption = { id: "use_key", requires: { tag: "key" }, roll: {}, ...written() };
+const keyEvent = (option = keyOption) => ({
+  id: "chest", place: "room", min_floor: 1, options: [{ id: "do_nothing", result: {} }, option],
+});
+
+test("a key opens by its own chance, whatever the stats and the floor, and each attempt uses it up", () => {
+  const offer = (id, floor = 1) => offerOptions(keyEvent(), floor, withKeys(id), rules)[1];
+  assert.deepEqual([offer("dull_key").uses[0].risk, offer("dull_key", 10).uses[0].risk, offer("key", 10).uses[0].risk],
+    ["favorable", "favorable", "confident"]);
+  assert.equal(offerOptions(keyEvent(), 1, create(), rules).length, 1);
+  const rng = new Rng(1);
+  const tryKey = (id) => {
+    const character = withKeys(id);
+    const { outcome } = resolveOption(choose(offerOptions(keyEvent(), 10, character, rules)[1]), character, rules, rng);
+    return { outcome, uses: character.items[0]?.usesLeft ?? 0 };
+  };
+  const dull = Array.from({ length: 3000 }, () => tryKey("dull_key"));
+  const opened = dull.filter(({ outcome }) => outcome === "success").length / 3000;
+  assert.ok(Math.abs(opened - 0.75) < 0.03, `${opened}`);
+  assert.ok(dull.every(({ uses }) => uses === 0));
+  assert.ok(Array.from({ length: 300 }, () => tryKey("key")).every(({ outcome, uses }) => outcome === "success" && uses === 1));
+  // It is the same in the option of an attribute, which has a stat and a difficulty.
+  const attribute = { id: "pick", attribute_option: true, roll: { stat: "luck", difficulty: 99 }, ...written(), with_item: [{ id: "k", tag: "key", ...written() }] };
+  assert.equal(offerOptions(keyEvent(attribute), 1, withKeys("key"), rules)[1].uses[0].risk, "confident");
+});
+
+test("the best keys raise the tier of what is found in a category, if they open", () => {
+  const found = (id, gainItem, outcome = "success") => {
+    const option = { ...keyOption, success: { gain_item: gainItem }, failure: { gain_item: gainItem } };
+    const character = withKeys(id);
+    return resolveOption({ option, item: character.items[0] }, character, rules, new Rng(1), null, () => outcome === "success")
+      .foundItem.id;
+  };
+  const tier = (number) => [{ tag: "sharp", tiers: [number] }];
+  assert.equal(found("key", tier(1)), "sword_1");
+  assert.equal(found("great_key", tier(1)), "sword_2");
+  assert.equal(found("great_key", tier(1), "failure"), "sword_1");
+  // There is none of tier 3, and nothing is over tier 4.
+  assert.deepEqual([found("great_key", tier(2)), found("great_key", tier(4))], ["sword_2", "sword_4"]);
+  assert.equal(found("great_key", ["sword_1"]), "sword_1");
+});
+
+test("mistakes in the keys and in the options that use them are reported", () => {
+  assert.deepEqual(validateKeys(items), []);
+  const problems = (key) => validateKeys([{ id: "x", ...key }]).length;
+  assert.deepEqual([{ open_chance: 0 }, { open_chance: 101 }, { open_chance: "75" }, { found_tier_bonus: 0.5 }, { open_chance: 0.5 }]
+    .map(problems), [1, 1, 1, 1, 0]);
+  const withItems = (all, option) => validateEvent(keyEvent(option), settings.stats, { ...catalog, items: all });
+  assert.deepEqual(withItems(keyItems), []);
+  // An item without its own chance rolls a stat, so the option has to tell which one.
+  const plain = [...keyItems, { id: "toy_key", tags: ["key"] }];
+  assert.equal(withItems(plain).length, 2);
+  assert.deepEqual(withItems(plain, { ...keyOption, roll: { stat: "luck", difficulty: 5 } }), []);
+});
+
+test("items that take light away never leave less than none", () => {
+  const character = create();
+  character.catalog = { ...catalog, items: [{ id: "gloom", effects: { light_radius: -9 } }] };
+  character.addItem("gloom");
+  assert.equal(character.lightRadius, 0);
+});
+
 test("found items may be better or worse, if they add a bonus", () => {
   const items = [{ id: "knife", tags: ["any"], bonus: 3 }, { id: "ring", tags: ["any"] }];
   const custom = {
@@ -757,7 +1295,9 @@ test("mistakes in a predefined loot are reported", () => {
   assert.equal(problems([{ chance: 10, food: [15, 5] }]), 1);
   assert.equal(problems([{ chance: 10, foood: 5 }]), 1);
   assert.equal(problems([{ food: 5 }]), 1);
-  assert.equal(problems([{ chance: 10, gain_item: [{ tag: "sharp", tiers: [99] }] }]), 1);
+  assert.equal(problems([{ chance: 10, gain_item: [{ tag: "sharp", tiers: [99] }] }]), 0);
+  assert.equal(problems([{ chance: 10, gain_item: [{ tiers: [1] }] }]), 1);
+  assert.equal(problems([{ chance: 10, gain_item: ["nope"] }]), 1);
   assert.equal(problems([{ chance: 10, gain_item: [{ tag: "sharp", tier: 1 }] }]), 1);
   assert.equal(problems([{ chance: 10, gain_item: [{ tag: "sharp", tiers: 1 }] }]), 1);
   const event = {
@@ -767,13 +1307,22 @@ test("mistakes in a predefined loot are reported", () => {
   assert.equal(validateEvent(event, settings.stats, catalog).length, 1);
 });
 
-test("a category without items is reported", () => {
+test("a category without items is skipped, but an unknown item is reported", () => {
   const event = {
     place: "room", min_floor: 1, options: [
       { id: "do_nothing", result: {} }, { id: "open", result: { gain_item: [{ tag: "nope" }, "nope"] } },
     ],
   };
-  assert.equal(validateEvent(event, settings.stats, catalog).length, 2);
+  assert.deepEqual(validateEvent(event, settings.stats, catalog), ["open: unknown item nope"]);
+
+  const found = (gainItem) => {
+    const rng = new Rng(1);
+    const option = { result: { gain_item: gainItem } };
+    return Array.from({ length: 50 }, () => resolveOption({ option, item: null }, create(), rules, rng));
+  };
+  const missing = [{ tag: "nope" }, { tag: "sharp", tiers: [99] }];
+  assert.ok(found([...missing, "torch"]).every(({ foundItem }) => foundItem.id === "torch"));
+  assert.ok(found(missing).every(({ foundItem, hasRoom }) => foundItem === null && hasRoom));
 });
 
 test("a carried torch widens the light, and lost light can be recovered", () => {
@@ -783,6 +1332,202 @@ test("a carried torch widens the light, and lost light can be recovered", () => 
   assert.equal(character.change("light", -1), -1);
   assert.equal(character.lightRadius, 2);
   assert.equal(character.change("light", 5), 1);
+});
+
+test("the light never goes over its limit, and what is over it counts again if some is lost", () => {
+  const sun = { id: "sun", effects: { light_radius: 4 } };
+  const character = create(["adapted_eyes", "tidy"], { max_light_radius: 6 });
+  character.catalog = { ...catalog, items: [...items, sun] };
+  const torch = character.makeItem("torch");
+  character.placeItem(torch);
+  assert.equal(character.lightRadius, 4);
+  character.addItem("sun");
+  assert.deepEqual([character.lightRadius, character.unlimitedLightRadius], [6, 8]);
+  character.removeItem(torch);
+  assert.equal(character.lightRadius, 6);
+  character.change("light", -2);
+  assert.equal(character.lightRadius, 5);
+  // Not even something that assures a minimum goes over it.
+  character.traits.push({ id: "owl", effects: { min_light_radius: 9 } });
+  assert.equal(character.lightRadius, 6);
+  assert.equal(create([], { max_light_radius: undefined, traits_to_choose: 0 }).maxLightRadius, Infinity);
+  assert.ok(Number.isInteger(settings.max_light_radius) && settings.max_light_radius > 0);
+});
+
+test("the parts of a total add up to it", () => {
+  const ring = { id: "ring", slot: "ring", effects: { roll_bonus: { strength: -1 }, light_radius: 1 } };
+  const character = create(["muscular", "adapted_eyes"]);
+  character.catalog = { ...catalog, items: [...items, ring] };
+  character.addItem("ring");
+  const parts = character.contributions((effects) => effects.roll_bonus?.strength);
+  assert.deepEqual(parts.map(({ source }) => source.id), ["muscular", "ring"]);
+  const sum = (list, base) => list.reduce((total, { amount }) => total + amount, base);
+  assert.equal(sum(parts, stats.strength), character.rollBonus("strength"));
+  assert.equal(
+    sum(character.contributions((effects) => effects.light_radius), character.light), character.lightRadius,
+  );
+});
+
+test("the light source has a place of its own, for a single one", () => {
+  const lantern = { id: "lantern", slot: "light", tags: ["fire"], effects: { light_radius: 2 } };
+  const character = create();
+  character.catalog = { ...catalog, items: [...items, lantern] };
+  while (character.addItem("rope"));
+  // It fits even with the inventory full, and takes up none of it.
+  assert.equal(character.addItem("torch"), true);
+  const torch = character.lightSource;
+  assert.deepEqual([torch.id, character.items.length, character.lightRadius], ["torch", 5, 3]);
+  // Another one has to replace it.
+  const found = resolveOption({ option: { result: { gain_item: ["lantern"] } }, item: null }, character, rules, new Rng(1));
+  assert.deepEqual([found.hasRoom, character.lightSource], [false, torch]);
+  assert.deepEqual(character.rivalsOf("lantern"), [torch]);
+  character.removeItem(torch);
+  assert.deepEqual([character.lightSource, character.lightRadius], [null, 2]);
+  assert.equal(character.addItem("lantern"), true);
+  assert.equal(character.lightRadius, 4);
+  assert.ok(character.belongings.includes(character.lightSource));
+});
+
+test("events can use the light source and wear it out, but do not pick it by chance", () => {
+  const event = {
+    id: "webs", place: "room", min_floor: 1, options: [
+      { id: "do_nothing", result: {} },
+      { id: "luck", attribute_option: true, roll: { stat: "luck", difficulty: 5 }, ...written(), with_item: [{ id: "burn", tag: "fire", ...written() }] },
+      { id: "light_up", requires: { tag: "fire" }, result: {} },
+    ],
+  };
+  assert.deepEqual(validateEvent(event, settings.stats, catalog), []);
+  const character = create(undefined, { starting_items: ["torch"] });
+  const torch = character.lightSource;
+  const offers = offerOptions(event, 1, character, rules);
+  assert.deepEqual(offers.map(({ option }) => option.id), ["do_nothing", "burn", "light_up"]);
+  torch.usesLeft = 1;
+  assert.equal(resolveOption(choose(offers[1]), character, rules, fixedRng(5)).lostItem, torch);
+  assert.deepEqual([character.lightSource, character.lightRadius], [null, 2]);
+  character.addItem("torch");
+  assert.deepEqual(["any", "fire"].map((tag) => canHappen({ picks_item: tag }, character)), [false, true]);
+});
+
+// Backpacks made up here, with five things for the inventory.
+const packs = [
+  { id: "satchel", slot: "backpack", tags: ["wearable"], effects: { inventory_slots: 1, roll_bonus: { charisma: 1 } } },
+  { id: "big_pack", slot: "backpack", tags: ["wearable"], effects: { inventory_slots: 3, roll_bonus: { agility: -1 } } },
+  { id: "pebble", tags: ["stone"] },
+  { id: "snack", usable: { strength: 1 } },
+];
+const withPacks = (startingItems) => new Character(
+  { ...testSettings, inventory_slots: 2, starting_items: startingItems }, { ...catalog, items: [...packs, ...items] },
+  { gender: "other", stats, traits: ["natural_beauty", "athletic"] }, 2,
+);
+// Answers each question with the choice whose label starts with the next answer.
+const answering = (...answers) => {
+  const asked = [];
+  return {
+    asked,
+    ask: async (shown) => {
+      asked.push(shown);
+      const choice = answers.shift();
+      const index = typeof choice === "number" ? choice : shown.choices.findIndex(({ label }) => label.includes(choice));
+      assert.ok(shown.choices[index], `no choice ${choice}`);
+      return index;
+    },
+  };
+};
+const gameWith = (character, scene) => ({
+  scene, character, data: { rules, events: [] }, rng: new Rng(1), floorNumber: 1, showsRisk: false,
+  journal: new Journal(10), onChange() {}, onItemUsed() {}, onEventStarted() {}, onEventRemoved() {},
+});
+
+test("the backpack has a place of its own, for a single one, and its effects count", () => {
+  const character = withPacks(["pebble", "pebble", "pebble", "satchel"]);
+  // It makes room for the rest whatever its place in the list, and takes up none.
+  assert.deepEqual([character.backpack.id, character.items.length, character.inventorySlots], ["satchel", 3, 3]);
+  assert.equal(character.rollBonus("charisma"), withPacks([]).rollBonus("charisma") + 1);
+  assert.equal(character.addItem("big_pack"), false);
+  assert.deepEqual(character.rivalsOf("big_pack"), [character.backpack]);
+  assert.equal(character.extraItemsAfterSwap(character.backpack, character.makeItem("big_pack")), 0);
+  assert.ok(character.belongings.includes(character.backpack));
+  assert.deepEqual(["any", "wearable"].map((tag) => canHappen({ picks_item: tag }, withPacks(["satchel"]))), [false, true]);
+  // Without it, nothing is lost by itself.
+  character.removeItem(character.backpack);
+  assert.deepEqual([character.backpack, character.items.length, character.extraItems], [null, 3, 1]);
+  assert.equal(character.addItem("pebble"), false);
+});
+
+test("the player chooses what to leave when the items no longer fit", async () => {
+  const character = withPacks(["big_pack", "pebble", "snack", "pebble", "rope"]);
+  character.removeItem(character.backpack);
+  // Using something also makes room.
+  const scene = answering("snack", 0, "rope");
+  const left = await leaveExtraItems("x", gameWith(character, scene));
+  assert.deepEqual(left.map(({ id }) => id), ["rope"]);
+  assert.deepEqual([character.items.map(({ id }) => id), character.extraItems], [["pebble", "pebble"], 0]);
+  assert.equal(scene.asked.length, 3);
+});
+
+test("changing to a smaller backpack warns first, and everything left is in the story", async () => {
+  const event = { id: "shop", options: [{ id: "do_nothing", result: { gain_item: ["satchel"] } }] };
+  const play = async (...answers) => {
+    const character = withPacks(["big_pack", "pebble", "pebble", "pebble", "rope", "rope"]);
+    const scene = answering(0, 0, ...answers);
+    const game = gameWith(character, scene);
+    assert.equal(await playEvents(event, game), null);
+    return { character, scene, left: game.journal.entries[0].leftItems.map(({ id }) => id) };
+  };
+  const changed = await play("big_pack", "rope", "rope");
+  assert.deepEqual(changed.left, ["big_pack", "rope", "rope"]);
+  assert.deepEqual([changed.character.backpack.id, changed.character.items.length], ["satchel", 3]);
+  const hints = changed.scene.asked[2].choices.map(({ hint }) => hint);
+  assert.ok(hints[1].length > 0 && !hints[0].includes(hints[1]));
+  const kept = await play("satchel");
+  assert.deepEqual([kept.left, kept.character.backpack.id, kept.character.items.length], [["satchel"], "big_pack", 5]);
+});
+
+test("losing the backpack in an event asks what to leave before it ends", async () => {
+  const event = {
+    id: "thief", picks_item: "wearable", options: [{ id: "do_nothing", result: { lose_item_chance: 1 } }],
+  };
+  const character = withPacks(["satchel", "pebble", "pebble", "rope"]);
+  const game = gameWith(character, answering(0, 0, "rope"));
+  await playEvents(event, game);
+  assert.deepEqual([character.backpack, character.items.map(({ id }) => id)], [null, ["pebble", "pebble"]]);
+  assert.deepEqual(game.journal.entries[0].leftItems.map(({ id }) => id), ["rope"]);
+});
+
+test("an option for any item lets the player choose one of everything that is carried", async () => {
+  const event = {
+    id: "recycling", place: "room", min_floor: 1, options: [
+      { id: "do_nothing", result: {} },
+      { id: "give", requires: { tag: "any" }, result: { food: 50, lose_item_chance: 1 } },
+    ],
+  };
+  assert.deepEqual(validateEvent(event, settings.stats, catalog), []);
+  // Of each place, the one that is given is gone and the rest stay.
+  const carried = ["satchel", "pebble", "rope"];
+  const ring = { id: "ring", slot: "ring" };
+  const make = (ids) => {
+    const character = withPacks(ids);
+    character.catalog = { ...character.catalog, items: [...character.catalog.items, ring] };
+    character.addItem("ring");
+    character.food = 100;
+    return character;
+  };
+  for (const id of [...carried, "ring"]) {
+    const character = make(carried);
+    const ids = () => character.belongings.map((item) => item.id);
+    const before = ids();
+    const game = gameWith(character, answering(1, before.indexOf(id), 0));
+    await playEvents(event, game);
+    assert.deepEqual(ids(), before.filter((other) => other !== id));
+    assert.equal(character.food, 150);
+    assert.equal(game.journal.entries[0].lostItem.id, id);
+  }
+  // With a single item it also asks, and the player can go back and give nothing.
+  const character = make([]);
+  await playEvents(event, gameWith(character, answering(1, 1, 0, 0)));
+  assert.deepEqual([character.belongings.length, character.food], [1, 100]);
+  character.removeItem(character.jewels[0]);
+  assert.deepEqual(offerOptions(event, 1, character, rules).map(({ option }) => option.id), ["do_nothing"]);
 });
 
 test("the fog keeps its dark edge when the light changes", () => {
@@ -797,13 +1542,14 @@ test("the fog keeps its dark edge when the light changes", () => {
   assert.deepEqual(seen(3), [0, 0, 0, 0.75, 1]);
 });
 
-test("every image of the map, the events and the items has its file, in any folder", () => {
+test("every image of the map, the events and the items has its file", () => {
   const paths = pathsByName(read("images/index.json"));
   const named = [
     ...[...events, ...catalog.items].map(({ sprite }) => sprite),
     ...events.map(({ icon }) => icon).filter((icon) => icon !== NO_ICON),
+    ...tileImages(read("settings/floor_tiles.json")),
   ].filter(Boolean);
-  for (const name of new Set([...GAME_SPRITES, ...named])) {
+  for (const name of new Set([...GAME_SPRITES, `${CHARACTER}-left`, ...named])) {
     assert.ok(paths.has(name), `${name}.png is missing, or run content/images/_build_index.py`);
   }
 });
@@ -815,13 +1561,17 @@ test("the index of images lists every file, and no two have the same name", () =
     .filter((path) => /\.png$/i.test(path) && !/(^|\/)_/.test(path));
   assert.deepEqual([...listed].sort(), files.sort(), "run content/images/_build_index.py");
   const names = listed.map((path) => path.split("/").at(-1));
+  const misplaced = listed.filter((path) => !/^(icons|map_icons|landscapes|tiles|playable_characters)\//.test(path));
+  assert.deepEqual(misplaced, [], "images go in icons/, map_icons/, landscapes/, tiles/ or playable_characters/");
   assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), [], "repeated names");
 });
 
 test("the indexes list every file, and each id is the name of its file", () => {
   // Files whose name starts with "_" are drafts, which the game does not use.
   const check = (folder, ids) => {
-    const files = readdirSync(new URL(`../content/${folder}/`, import.meta.url))
+    const url = new URL(`../content/${folder}/`, import.meta.url);
+    // The folder of a place without events may not exist.
+    const files = (existsSync(url) ? readdirSync(url) : [])
       .filter((name) => /^[^_].*\.json$/.test(name) && name !== "index.json");
     assert.deepEqual(ids.map((id) => `${id}.json`).sort(), files.sort(), `${folder}: run _build_index.py`);
     for (const id of ids) assert.equal(read(`${folder}/${id}.json`).id, id, `${folder}/${id}.json`);
@@ -832,37 +1582,51 @@ test("the indexes list every file, and each id is the name of its file", () => {
 
 test("event files are valid", () => {
   for (const event of events) assert.deepEqual(validateEvent(event, settings.stats, catalog), [], event.id);
+  assert.deepEqual(validateChains(events), []);
 });
 
-test("every text is written in every language", () => {
+test("every text is written", () => {
+  // The editor only writes the events and the items in Spanish, which is shown until they are translated.
+  const everyLanguage = Object.keys(LANGUAGES);
+  const onlySpanish = ["es"];
   // A text of an event can also be a list of variants.
-  const check = (text, where) => {
-    if (!Array.isArray(text)) return checkOne(text, where);
+  const check = (text, where, languages) => {
+    if (!Array.isArray(text)) return checkOne(text, where, languages);
     assert.ok(text.length > 0, `${where}: empty list of texts`);
-    text.forEach((variant, index) => checkOne(variant, `${where}, text ${index + 1}`));
+    text.forEach((variant, index) => checkOne(variant, `${where}, text ${index + 1}`, languages));
   };
-  const checkOne = (translations, where) => {
-    for (const language of Object.keys(LANGUAGES)) {
+  const checkOne = (translations, where, languages) => {
+    for (const language of languages) {
       assert.ok(translations?.[language]?.trim(), `${where}: missing text in "${language}"`);
     }
   };
-  for (const [key, text] of Object.entries(read("interface.json"))) check(text, key);
+  for (const [key, text] of Object.entries(read("interface.json"))) check(text, key, everyLanguage);
   for (const { id, name, description, usable = [] } of catalog.items) {
-    check(name, id);
-    if (description) check(description, `${id}, description`);
-    for (const { text } of [usable].flat()) if (text) check(text, `${id}, usable`);
+    check(name, id, onlySpanish);
+    if (description) check(description, `${id}, description`, onlySpanish);
+    for (const { text } of [usable].flat()) if (text) check(text, `${id}, usable`, onlySpanish);
   }
   for (const { id, name, description } of catalog.traits) {
-    check(name, id);
-    check(description, id);
+    check(name, id, everyLanguage);
+    check(description, id, everyLanguage);
   }
   for (const event of events) {
-    check(event.text, event.id);
-    for (const option of event.options.filter(isActive)) {
-      check(option.label, `${event.id}, ${option.id}`);
+    check(event.text, event.id, onlySpanish);
+    // The attribute options that are not written yet are told apart, below.
+    for (const option of playableOptions(event)) {
+      check(option.label, `${event.id}, ${option.id}`, onlySpanish);
       for (const outcome of option.roll ? ["success", "failure"] : ["result"]) {
-        check(option[outcome].text, `${event.id}, ${option.id}, ${outcome}`);
+        check(option[outcome].text, `${event.id}, ${option.id}, ${outcome}`, onlySpanish);
       }
     }
+  }
+});
+
+test("what is left to write in the attribute options, which is not a mistake", (context) => {
+  for (const event of events) {
+    const playable = new Set(playableOptions(event).map(({ id }) => id));
+    const left = settings.stats.filter((stat) => !event.options.some((option) =>
+      option.attribute_option && option.roll.stat === stat && playable.has(option.id)));
+    if (left.length > 0) context.diagnostic(`${event.id}: ${left.join(", ")}`);
   }
 });

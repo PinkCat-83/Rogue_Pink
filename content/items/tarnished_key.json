@@ -1,0 +1,11 @@
+{
+  "id": "tarnished_key",
+  "sprite": "tarnished_key",
+  "name": {
+    "es": "llave deslustrada"
+  },
+  "tier": 1,
+  "tags": ["key"],
+  "max_uses": 1,
+  "open_chance": 75
+}

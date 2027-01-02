@@ -1,0 +1,11 @@
+{
+  "id": "backpack",
+  "sprite": "backpack",
+  "name": {
+    "es": "mochila"
+  },
+  "tier": 2,
+  "tags": ["wearable"],
+  "slot": "backpack",
+  "effects": { "inventory_slots": 2 }
+}

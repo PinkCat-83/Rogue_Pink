@@ -11,6 +11,6 @@
   },
   "tier": 2,
   "tags": ["tool"],
-  "bonus": 4,
-  "max_uses": 6
+  "bonus": 3,
+  "max_uses": 5
 }

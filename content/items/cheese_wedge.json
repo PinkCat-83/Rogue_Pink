@@ -1,0 +1,10 @@
+{
+  "id": "cheese_wedge",
+  "sprite": "cheese_wedge",
+  "name": {
+    "es": "cuña de queso"
+  },
+  "tier": 2,
+  "tags": ["food"],
+  "usable": { "food": [35, 40] }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "account_book",
+  "sprite": "account_book",
+  "name": {
+    "es": "libro de cuentas"
+  },
+  "tier": 2,
+  "tags": ["book"],
+  "bonus": 2,
+  "max_uses": 2,
+  "usable": [
+    {
+      "chance": 75,
+      "gold": [5, 20]
+    },
+    {
+      "chance": 25,
+      "gold": [-10, -5]
+    }
+  ],
+  "spent_on_use": true
+}

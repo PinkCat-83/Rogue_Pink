@@ -1,0 +1,33 @@
+{
+  "id": "book_of_answers",
+  "sprite": "book_of_answers",
+  "name": {
+    "es": "libro de respuestas"
+  },
+  "tier": 4,
+  "tags": ["book", "holy", "cursed"],
+  "max_uses": 1,
+  "usable": [
+    {
+      "chance": 90,
+      "text": {
+        "es": "Descubres el sentido de la vida, el universo y todo lo demás."
+      },
+      "health": 42,
+      "food": 42,
+      "gold": 42
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "Descubres el sentido de la vida, el universo y todo lo demás."
+      },
+      "health": 42,
+      "food": 42,
+      "gold": 42,
+      "shows_chances": true
+    }
+  ],
+  "spent_on_use": true,
+  "effects": { "light_radius": -7, "roll_bonus": { "strength": -10, "agility": -10, "intelligence": -10, "charisma": -10, "luck": -10 } }
+}

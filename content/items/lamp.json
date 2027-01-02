@@ -1,0 +1,12 @@
+{
+  "id": "lamp",
+  "sprite": "lamp",
+  "name": {
+    "es": "lámpara"
+  },
+  "tier": 2,
+  "tags": ["light", "fire"],
+  "slot": "light",
+  "max_uses": 2,
+  "effects": { "light_radius": 2 }
+}

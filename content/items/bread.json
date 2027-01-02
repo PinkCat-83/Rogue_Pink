@@ -1,0 +1,10 @@
+{
+  "id": "bread",
+  "sprite": "bread",
+  "name": {
+    "es": "pan"
+  },
+  "tier": 1,
+  "tags": ["food"],
+  "usable": { "food": [25, 30] }
+}

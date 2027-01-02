@@ -1,0 +1,11 @@
+{
+  "id": "ebony_diadem",
+  "sprite": "ebony_diadem",
+  "name": {
+    "es": "diadema de ébano"
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "diadem",
+  "effects": { "random_roll_bonus": { "amount": 1, "other_amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

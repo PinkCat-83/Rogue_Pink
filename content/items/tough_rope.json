@@ -1,0 +1,11 @@
+{
+  "id": "tough_rope",
+  "sprite": "tough_rope",
+  "name": {
+    "es": "cuerda resistente"
+  },
+  "tier": 2,
+  "tags": ["rope"],
+  "bonus": 3,
+  "max_uses": 5
+}

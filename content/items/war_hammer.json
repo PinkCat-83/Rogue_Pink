@@ -1,0 +1,12 @@
+{
+  "id": "war_hammer",
+  "sprite": "war_hammer",
+  "name": {
+    "es": "martillo de guerra"
+  },
+  "tier": 4,
+  "tags": ["blunt", "cursed"],
+  "bonus": 9,
+  "max_uses": 15,
+  "effects": { "light_radius": -2, "roll_bonus": { "charisma": -2 } }
+}

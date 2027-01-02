@@ -1,0 +1,16 @@
+{
+  "id": "stick",
+  "sprite": "stick",
+  "name": {
+    "es": "palo",
+    "en": "stick"
+  },
+  "description": {
+    "es": "Una rama gruesa. No es gran cosa, pero duele.",
+    "en": "A thick branch. Not much, but it hurts."
+  },
+  "tier": 1,
+  "tags": ["blunt"],
+  "bonus": 1,
+  "max_uses": 3
+}

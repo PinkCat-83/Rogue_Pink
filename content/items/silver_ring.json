@@ -1,0 +1,11 @@
+{
+  "id": "silver_ring",
+  "sprite": "silver_ring",
+  "name": {
+    "es": "anillo de plata"
+  },
+  "tier": 3,
+  "tags": ["jewel"],
+  "slot": "ring",
+  "effects": { "random_roll_bonus": { "amount": 3, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

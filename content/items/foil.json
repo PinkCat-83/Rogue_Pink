@@ -1,0 +1,12 @@
+{
+  "id": "foil",
+  "sprite": "foil",
+  "name": {
+    "es": "florete"
+  },
+  "tier": 2,
+  "tags": ["sharp"],
+  "bonus": 2,
+  "max_uses": 6,
+  "effects": { "roll_bonus": { "agility": 1 } }
+}

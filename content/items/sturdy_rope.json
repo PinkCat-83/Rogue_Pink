@@ -1,0 +1,11 @@
+{
+  "id": "sturdy_rope",
+  "sprite": "sturdy_rope",
+  "name": {
+    "es": "cuerda robusta"
+  },
+  "tier": 3,
+  "tags": ["rope"],
+  "bonus": 4,
+  "max_uses": 7
+}

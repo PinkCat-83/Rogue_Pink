@@ -1,0 +1,10 @@
+{
+  "id": "sushi",
+  "sprite": "sushi",
+  "name": {
+    "es": "sushi"
+  },
+  "tier": 2,
+  "tags": ["food"],
+  "usable": { "food": [45, 50] }
+}

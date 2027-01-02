@@ -40,6 +40,7 @@
     },
     {
       "id": "calm",
+      "attribute_option": true,
       "label": {
         "es": "Calmarlo con tu voz",
         "en": "Calm it with your voice"
@@ -62,6 +63,7 @@
     },
     {
       "id": "scare",
+      "attribute_option": true,
       "label": {
         "es": "Asustarlo",
         "en": "Scare it away"
@@ -83,6 +85,7 @@
     },
     {
       "id": "run",
+      "attribute_option": true,
       "label": {
         "es": "Salir corriendo",
         "en": "Run away"

@@ -1,33 +1,57 @@
-// Character creation, in two screens: name, gender and stat points in the first one,
+// Character creation, in two screens: name, gender, stat points and colors in the first one,
 // and traits in the second one. The player can go back and forth between them.
 
 import { GENDERS, isValidCreation, MAX_NAME_LENGTH, randomCreation } from "../core/character.js";
+import { drawCharacter, paintCharacter, PREVIEW_CHARACTER } from "./character-views.js";
 import { create } from "./dom.js";
 import { t } from "./i18n.js";
 import { effectLines } from "./item-texts.js";
 import { attachTooltip, describe, hideTooltip } from "./tooltip.js";
 
+// The views in the preview, side by side.
+const PREVIEW_VIEWS = ["down", "left", "up"];
+// Side of each one, in pixels of the canvas: a whole number of times the 8 of its images.
+const PREVIEW_SIZE = 96;
+const PREVIEW_GAP = 24;
+// Width of the thumb of the color sliders, as in css/style.css.
+const THUMB = "var(--thumb)";
+
+const RANDOM = {
+  pick: (list) => list[Math.floor(Math.random() * list.length)],
+  shuffle: (list) => list.map((value) => [Math.random(), value])
+    .sort(([a], [b]) => a - b).map(([, value]) => value),
+};
+
+// The colors as blocks along a slider, each one centered where the thumb stops to choose it.
+function paletteGradient(palette) {
+  const edge = (index) =>
+    `calc(${THUMB} / 2 + (100% - ${THUMB}) * ${(index - 0.5) / (palette.length - 1)})`;
+  const blocks = palette.map((color, index) => `${color} ${edge(index)} ${edge(index + 1)}`);
+  return `linear-gradient(to right, ${blocks.join(", ")})`;
+}
+
 export class CharacterCreator {
-  constructor(dialog, settings, traitList) {
+  // `colorSettings` holds { parts, palette }: the color of each part in the images of the character
+  // and the ones that can be chosen.
+  constructor(dialog, settings, traitList, colorSettings) {
     this.dialog = dialog;
     this.settings = settings;
     this.traitList = traitList;
     this.stats = Object.fromEntries(settings.stats.map((stat) => [stat, 0]));
     this.traits = [];
+    this.colorSettings = colorSettings;
+    this.colors = { ...colorSettings.parts };
     this.gender = null;
     this.page = 0;
     this.find = (name) => dialog.querySelector(`[data-part="${name}"]`);
     this.find("random").addEventListener("click", () => {
       // Only changes the screen being seen.
-      const { stats, traits, gender } = randomCreation(settings, traitList, {
-        pick: (list) => list[Math.floor(Math.random() * list.length)],
-        shuffle: (list) => list.map((value) => [Math.random(), value])
-          .sort(([a], [b]) => a - b).map(([, value]) => value),
-      });
+      const { stats, traits, gender, colors } = this.random();
       if (this.page === 0) {
         this.stats = stats;
         // The gender is kept if the player has already chosen it.
         this.gender ??= gender;
+        this.colors = colors;
       } else {
         this.traits = traits;
       }
@@ -42,13 +66,26 @@ export class CharacterCreator {
         gender: this.gender,
         stats: { ...this.stats },
         traits: [...this.traits],
+        colors: { ...this.colors },
       };
       dialog.close();
     });
     this.build();
   }
 
-  // Resolves with the chosen { name, gender, stats, traits }, or null if it is cancelled.
+  // A whole character at random, without a name, as open() gives it. The screens do not change.
+  random() {
+    const { parts, palette } = this.colorSettings;
+    // All different, so the eyes are always seen on the face.
+    const colors = RANDOM.shuffle(palette);
+    return {
+      name: "",
+      ...randomCreation(this.settings, this.traitList, RANDOM),
+      colors: Object.fromEntries(Object.keys(parts).map((part) => [part, colors.pop()])),
+    };
+  }
+
+  // Resolves with the chosen { name, gender, stats, traits, colors }, or null if it is cancelled.
   open() {
     this.accepted = null;
     this.dialog.showModal();
@@ -95,6 +132,18 @@ export class CharacterCreator {
       this.find("stats").append(create("li", {}, name, pips, less, value, more));
       return { stat, name, less, more, value, pips };
     });
+    const { parts, palette } = this.colorSettings;
+    this.colorRows = Object.keys(parts).map((part) => {
+      const name = create("span");
+      const slider = create("input", { type: "range", min: 0, max: palette.length - 1, step: 1 });
+      slider.style.setProperty("--palette", paletteGradient(palette));
+      slider.addEventListener("input", () => {
+        this.colors[part] = palette[slider.valueAsNumber];
+        this.renderColors();
+      });
+      this.find("colors").append(create("li", {}, create("label", {}, name, slider)));
+      return { part, name, slider };
+    });
     this.traitRows = this.traitList.map(({ id, effects }) => {
       const input = create("input", { type: "checkbox" });
       const name = create("b");
@@ -122,6 +171,23 @@ export class CharacterCreator {
     if (next < 0 || next > this.settings.max_per_stat || amount > this.pointsLeft) return;
     this.stats[stat] = next;
     this.render();
+  }
+
+  renderColors() {
+    for (const { part, name, slider } of this.colorRows) {
+      name.textContent = t(`creator.color.${part}`);
+      slider.value = Math.max(0, this.colorSettings.palette.indexOf(this.colors[part]));
+      slider.style.setProperty("--color", this.colors[part]);
+    }
+    paintCharacter(PREVIEW_CHARACTER, this.colorSettings.parts, this.colors);
+    const canvas = this.find("preview");
+    canvas.width = (PREVIEW_SIZE + PREVIEW_GAP) * PREVIEW_VIEWS.length - PREVIEW_GAP;
+    canvas.height = PREVIEW_SIZE;
+    const context = canvas.getContext("2d");
+    PREVIEW_VIEWS.forEach((view, index) => {
+      const left = index * (PREVIEW_SIZE + PREVIEW_GAP);
+      drawCharacter(context, PREVIEW_CHARACTER, view, left, 0, PREVIEW_SIZE);
+    });
   }
 
   // What the player still has to do on the first screen, told on the second one.
@@ -163,6 +229,7 @@ export class CharacterCreator {
       less.setAttribute("aria-disabled", amount === 0);
       more.setAttribute("aria-disabled", amount === settings.max_per_stat || pointsLeft === 0);
     }
+    this.renderColors();
     for (const { id, effects, input, name, description, benefit } of this.traitRows) {
       input.checked = this.traits.includes(id);
       input.disabled = !input.checked && traitsLeft === 0;

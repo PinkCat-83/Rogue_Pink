@@ -1,0 +1,12 @@
+{
+  "id": "cursed_sword",
+  "sprite": "cursed_sword",
+  "name": {
+    "es": "espada maldita"
+  },
+  "tier": 4,
+  "tags": ["sharp", "cursed"],
+  "bonus": 9,
+  "max_uses": 15,
+  "effects": { "light_radius": -2, "roll_bonus": { "luck": -2 } }
+}

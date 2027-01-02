@@ -1,0 +1,11 @@
+{
+  "id": "iron_necklace",
+  "sprite": "iron_necklace",
+  "name": {
+    "es": "collar de hierro"
+  },
+  "tier": 1,
+  "tags": ["jewel"],
+  "slot": "necklace",
+  "effects": { "random_roll_bonus": { "amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

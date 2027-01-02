@@ -11,6 +11,7 @@
   "max_per_stat": 5,
   "traits_to_choose": 2,
   "inventory_slots": 5,
+  "max_light_radius": 6,
   "jewel_slots": { "ring": 2, "bracelet": 2, "diadem": 1, "necklace": 1 },
-  "starting_items": ["rusty_knife", "holy_water", "health_potion"]
+  "starting_items": ["torch", "rusty_knife", "hatchet", "stick", "holy_water", "health_potion"]
 }

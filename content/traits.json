@@ -9,7 +9,7 @@
       "es": "Tu visión nunca es del todo mala.",
       "en": "Your sight is never truly bad."
     },
-    "effects": { "min_light_radius": 1 }
+    "effects": { "light_radius": 1 }
   },
   {
     "id": "natural_beauty",

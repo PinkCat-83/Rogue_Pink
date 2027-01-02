@@ -1,5 +1,6 @@
 {
   "id": "mysterious_potion",
+  "sprite": "mysterious_potion",
   "name": {
     "es": "poción misteriosa",
     "en": "mysterious potion"

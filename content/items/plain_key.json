@@ -1,0 +1,11 @@
+{
+  "id": "plain_key",
+  "sprite": "plain_key",
+  "name": {
+    "es": "llave"
+  },
+  "tier": 2,
+  "tags": ["key"],
+  "max_uses": 1,
+  "open_chance": 100
+}

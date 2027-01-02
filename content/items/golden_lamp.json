@@ -1,0 +1,12 @@
+{
+  "id": "golden_lamp",
+  "sprite": "golden_lamp",
+  "name": {
+    "es": "lámpara dorada"
+  },
+  "tier": 3,
+  "tags": ["light", "fire"],
+  "slot": "light",
+  "max_uses": 2,
+  "effects": { "light_radius": 2, "roll_bonus": { "strength": -1, "luck": 1 } }
+}

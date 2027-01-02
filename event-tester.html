@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Probador de eventos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/event-tester.css">
+</head>
+<body>
+<!-- A tool to write events: players never see it. See "Trying an event" in README_TECH.md. -->
+<!-- It is seen until the page has loaded, which never happens if the file is opened without a server. -->
+<p id="loading" role="status">Cargando… Si no pasa nada, abre esta página desde el servidor del juego.</p>
+<div id="tester" hidden>
+  <nav>
+    <header>
+      <h1 data-i18n="tester.title"></h1>
+      <select id="language" data-i18n-label="app.language"></select>
+    </header>
+    <div id="events"></div>
+  </nav>
+  <div id="setup">
+    <section class="chosen">
+      <div>
+        <h2 id="event-name"></h2>
+        <p id="event-about"></p>
+      </div>
+      <button type="button" id="play-event" class="primary" data-i18n="tester.play"></button>
+      <div id="warnings" role="status"></div>
+    </section>
+    <section>
+      <div class="title-row">
+        <h2 id="items-title"></h2>
+        <button type="button" id="starting-items" data-i18n="tester.starting_items"></button>
+        <button type="button" id="no-items" data-i18n="tester.no_items"></button>
+      </div>
+      <div id="items" class="tiles"></div>
+      <h3 id="backpacks-title" data-i18n="tester.backpacks"></h3>
+      <div id="backpacks" class="tiles"></div>
+      <h3 id="lights-title" data-i18n="tester.lights"></h3>
+      <div id="lights" class="tiles"></div>
+      <h3 id="jewels-title" data-i18n="tester.jewels"></h3>
+      <div id="jewels" class="tiles"></div>
+    </section>
+    <section>
+      <h2 data-i18n="tester.view"></h2>
+      <label class="check"><input type="checkbox" id="all-options"><span data-i18n="tester.all_options"></span></label>
+      <label class="check"><input type="checkbox" id="show-risk"><span data-i18n="tester.show_risk"></span></label>
+      <label class="check"><span data-i18n="tester.roll"></span>
+        <select id="roll">
+          <option value="random" data-i18n="tester.roll.random"></option>
+          <option value="success" data-i18n="tester.roll.success"></option>
+          <option value="failure" data-i18n="tester.roll.failure"></option>
+        </select>
+      </label>
+    </section>
+    <section>
+      <h2 data-i18n="tester.character"></h2>
+      <div id="numbers"></div>
+    </section>
+  </div>
+</div>
+<dialog id="scene"></dialog>
+<script type="module" src="js/event-tester.js"></script>
+</body>
+</html>

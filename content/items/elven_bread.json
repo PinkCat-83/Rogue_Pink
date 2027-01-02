@@ -1,0 +1,10 @@
+{
+  "id": "elven_bread",
+  "sprite": "elven_bread",
+  "name": {
+    "es": "pan élfico"
+  },
+  "tier": 4,
+  "tags": ["food"],
+  "usable": { "food": [75, 100] }
+}

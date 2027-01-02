@@ -1,0 +1,10 @@
+{
+  "id": "apple",
+  "sprite": "apple",
+  "name": {
+    "es": "manzana"
+  },
+  "tier": 1,
+  "tags": ["food"],
+  "usable": { "food": [15, 20] }
+}

@@ -25,6 +25,7 @@
     },
     {
       "id": "leap",
+      "attribute_option": true,
       "label": {
         "es": "Saltar por encima",
         "en": "Leap over them"
@@ -46,6 +47,7 @@
     },
     {
       "id": "study",
+      "attribute_option": true,
       "label": {
         "es": "Buscar las losas seguras",
         "en": "Look for the safe slabs"

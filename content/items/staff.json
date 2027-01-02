@@ -1,0 +1,11 @@
+{
+  "id": "staff",
+  "sprite": "staff",
+  "name": {
+    "es": "bastón"
+  },
+  "tier": 2,
+  "tags": ["blunt"],
+  "bonus": 4,
+  "max_uses": 9
+}

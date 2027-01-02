@@ -1,0 +1,12 @@
+{
+  "id": "huge_club",
+  "sprite": "huge_club",
+  "name": {
+    "es": "garrote enorme"
+  },
+  "tier": 4,
+  "tags": ["blunt"],
+  "bonus": 6,
+  "max_uses": 15,
+  "effects": { "roll_bonus": { "strength": 2, "intelligence": -2 } }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "wooden_spike",
+  "sprite": "wooden_spike",
+  "name": {
+    "es": "pincho"
+  },
+  "tier": 1,
+  "only_by_name": true,
+  "tags": ["sharp"],
+  "bonus": 2,
+  "max_uses": 15
+}

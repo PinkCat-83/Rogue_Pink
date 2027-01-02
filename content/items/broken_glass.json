@@ -1,0 +1,11 @@
+{
+  "id": "broken_glass",
+  "sprite": "broken_glass",
+  "name": {
+    "es": "cristal roto"
+  },
+  "tier": 1,
+  "tags": ["sharp"],
+  "bonus": 1,
+  "max_uses": 3
+}

@@ -9,7 +9,19 @@
     "es": "Un frasco bendecido por alguien que ya no está.",
     "en": "A flask blessed by someone long gone."
   },
-  "tier": 1,
-  "tags": ["holy"],
-  "bonus": 3
+  "tier": 2,
+  "tags": ["holy", "potion"],
+  "bonus": 3,
+  "max_uses": 3,
+  "usable": [
+    {
+      "chance": 50,
+      "sanity": 2
+    },
+    {
+      "chance": 5,
+      "charisma": 1
+    }
+  ],
+  "spent_on_use": true
 }

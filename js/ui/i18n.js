@@ -31,7 +31,8 @@ export function addContentTexts({ items, traits, events }) {
   }
   for (const event of events) {
     texts.set(`event.${event.id}.text`, event.text);
-    for (const option of event.options) {
+    // What is chosen with an item has its own id and its own texts.
+    for (const option of event.options.flatMap((option) => [option, ...(option.with_item ?? [])])) {
       const key = `event.${event.id}.${option.id}`;
       texts.set(`${key}.label`, option.label);
       for (const outcome of ["success", "failure", "result"]) {
@@ -45,6 +46,9 @@ export function setLanguage(code) {
   language = code;
   document.documentElement.lang = code;
 }
+
+// Such as "luck and strength". In Spanish, "y" turns into "e" when it has to.
+export const listText = (words) => new Intl.ListFormat(language, { type: "conjunction" }).format(words);
 
 export const hasText = (key) => texts.has(key);
 

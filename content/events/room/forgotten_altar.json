@@ -38,6 +38,7 @@
     },
     {
       "id": "pray",
+      "attribute_option": true,
       "label": {
         "es": "Rezar",
         "en": "Pray"
@@ -61,6 +62,7 @@
     },
     {
       "id": "take_offering",
+      "attribute_option": true,
       "label": {
         "es": "Llevarte la ofrenda",
         "en": "Take the offering"
@@ -83,30 +85,43 @@
       }
     },
     {
-      "id": "offer_relic",
-      "label": {
-        "es": "Ofrecer un objeto sagrado ({item})",
-        "en": "Offer a holy object ({item})"
-      },
-      "requires": { "tag": "holy" },
+      "id": "intelligence",
+      "attribute_option": true,
+      "label": {},
       "roll": { "stat": "intelligence", "difficulty": 7 },
       "success": {
-        "text": {
-          "es": "Las velas arden con más fuerza y tus heridas dejan de doler.",
-          "en": "The candles burn brighter and your wounds stop hurting."
-        },
-        "health": 50,
-        "sanity": 2,
-        "lose_item_chance": 1
+        "text": {}
       },
       "failure": {
-        "text": {
-          "es": "El altar acepta tu regalo sin más. Al menos te sientes en paz.",
-          "en": "The altar simply takes your gift. At least you feel at peace."
-        },
-        "sanity": 1,
-        "lose_item_chance": 1
-      }
+        "text": {}
+      },
+      "with_item": [
+        {
+          "id": "offer_relic",
+          "tag": "holy",
+          "label": {
+            "es": "Ofrecer un objeto sagrado ({item})",
+            "en": "Offer a holy object ({item})"
+          },
+          "success": {
+            "text": {
+              "es": "Las velas arden con más fuerza y tus heridas dejan de doler.",
+              "en": "The candles burn brighter and your wounds stop hurting."
+            },
+            "health": 50,
+            "sanity": 2,
+            "lose_item_chance": 1
+          },
+          "failure": {
+            "text": {
+              "es": "El altar acepta tu regalo sin más. Al menos te sientes en paz.",
+              "en": "The altar simply takes your gift. At least you feel at peace."
+            },
+            "sanity": 1,
+            "lose_item_chance": 1
+          }
+        }
+      ]
     }
   ]
 }

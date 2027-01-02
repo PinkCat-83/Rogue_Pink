@@ -15,8 +15,10 @@ export const pickLabel = (eventId, optionId, rng) => pickVariant(labelKey(eventI
 export const pickOutcomeText = (eventId, optionId, outcome, rng) =>
   pickVariant(outcomeKey(eventId, optionId, outcome), rng);
 
-// In all of them, {item} is the name of `item`, which is { id, variation } or null.
-const withItem = (item) => (item ? { item: itemName(item) } : {});
+// In all of them, {item} is the name of `item`, which is as toNote tells it, a list of them to
+// choose from, such as "rusty knife / hatchet", or null.
+const withItem = (item) => (item
+  ? { item: [...new Set([item].flat().map(itemName))].join(" / ") } : {});
 
 export const eventText = (eventId, variant, item) => t(textKey(eventId), withItem(item), variant);
 

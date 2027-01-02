@@ -1,0 +1,11 @@
+{
+  "id": "ebony_bracelet",
+  "sprite": "ebony_bracelet",
+  "name": {
+    "es": "pulsera de ébano"
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "bracelet",
+  "effects": { "random_roll_bonus": { "amount": 1, "other_amount": 1, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

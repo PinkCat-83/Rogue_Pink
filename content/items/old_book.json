@@ -1,0 +1,36 @@
+{
+  "id": "old_book",
+  "sprite": "old_book",
+  "name": {
+    "es": "libro viejo"
+  },
+  "tier": 1,
+  "tags": ["book"],
+  "bonus": 1,
+  "max_uses": 2,
+  "usable": [
+    {
+      "chance": 30,
+      "text": {
+        "es": "La lectura del libro te llena de ideas interesantes."
+      },
+      "intelligence": 1
+    },
+    {
+      "chance": 60,
+      "text": [
+        { "es": "El libro se hace añicos en tus manos, ha llegado su hora." },
+        { "es": "El libro sólo contenía garabatos infantiles." },
+        { "es": "El libro tenía sólo recetas de cocina." }
+      ]
+    },
+    {
+      "chance": 10,
+      "text": {
+        "es": "El libro tenía horribles verdades sobre el mundo que te hacen cuestionar tu propia existencia."
+      },
+      "sanity": -1
+    }
+  ],
+  "spent_on_use": true
+}

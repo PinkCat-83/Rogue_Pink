@@ -1,0 +1,22 @@
+{
+  "id": "communion_wafer",
+  "sprite": "communion_wafer",
+  "name": {
+    "es": "hostia"
+  },
+  "tier": 1,
+  "tags": ["holy", "food"],
+  "bonus": 1,
+  "max_uses": 3,
+  "usable": [
+    {
+      "chance": 50,
+      "food": 35
+    },
+    {
+      "chance": 50,
+      "sanity": 1
+    }
+  ],
+  "spent_on_use": true
+}

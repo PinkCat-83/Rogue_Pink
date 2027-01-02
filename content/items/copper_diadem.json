@@ -1,0 +1,11 @@
+{
+  "id": "copper_diadem",
+  "sprite": "copper_diadem",
+  "name": {
+    "es": "diadema de cobre"
+  },
+  "tier": 2,
+  "tags": ["jewel"],
+  "slot": "diadem",
+  "effects": { "random_roll_bonus": { "amount": 2, "stats": ["strength", "agility", "intelligence", "charisma", "luck"] } }
+}

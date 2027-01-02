@@ -1,0 +1,12 @@
+{
+  "id": "glasses",
+  "sprite": "glasses",
+  "name": {
+    "es": "gafas"
+  },
+  "tier": 3,
+  "tags": ["light"],
+  "slot": "light",
+  "max_uses": 2,
+  "effects": { "light_radius": 2, "roll_bonus": { "intelligence": 1, "charisma": -1 } }
+}

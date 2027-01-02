@@ -1,0 +1,11 @@
+{
+  "id": "magic_satchel",
+  "sprite": "magic_satchel",
+  "name": {
+    "es": "zurrón mágico"
+  },
+  "tier": 4,
+  "tags": ["wearable"],
+  "slot": "backpack",
+  "effects": { "inventory_slots": 3, "roll_bonus": { "charisma": 1, "luck": 1 } }
+}
